@@ -1,0 +1,5 @@
+slot_id,start_time,end_time,wbgt_c,data_origin
+S1,09:00,10:00,26.0,synthetic
+S2,10:00,11:00,28.0,synthetic
+S3,11:00,12:00,30.0,synthetic
+S4,12:00,13:00,27.0,synthetic

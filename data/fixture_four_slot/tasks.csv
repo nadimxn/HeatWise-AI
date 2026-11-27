@@ -1,0 +1,5 @@
+task_id,task_name,workload,required_skill,duration_slots,earliest_slot,deadline_slot,baseline_slot,movable
+F1,Fixture task 1,Moderate,general,1,S1,S4,S1,true
+F2,Fixture task 2,Light,general,1,S1,S4,S2,true
+F3,Fixture task 3,Heavy,general,1,S1,S4,S3,true
+F4,Fixture task 4,Moderate,general,1,S1,S4,S4,true

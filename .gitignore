@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.claude/
+*.zip
+.env
+secrets*
+.DS_Store
+
+# Final submission package (build output)
+submission_package/
+
+# Not part of the public copy
+deliverables/pitch_assets/photos/
+~$*

@@ -1,0 +1,4 @@
+crew_id,skills,available_slots,max_tasks
+CREW-A,lifting;logistics;inspection,S1;S2;S3;S4;S5;S6;S7;S8,6
+CREW-B,maintenance;cleaning;inspection,S2;S3;S4;S5;S6;S7;S8,5
+CREW-C,lifting;logistics;cleaning,S1;S2;S3;S4;S5;S6,5
