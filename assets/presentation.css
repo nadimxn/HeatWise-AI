@@ -1,0 +1,20 @@
+/* Presentation mode: larger KPI typography and body text for a projector. Appended after heatwise.css. */
+.block-container { max-width: 1600px; }
+.hw-page-title { font-size: 2.3rem; }
+.hw-page-sub { font-size: 1.2rem; }
+.hw-kpi .v { font-size: 3rem; }
+.hw-kpi .l { font-size: .9rem; }
+.hw-kpi .n { font-size: 1.02rem; }
+[data-testid="stMetricValue"] { font-size: 2.6rem; }
+[data-testid="stMetricLabel"] { font-size: 1.05rem; }
+.hw-section { font-size: 1.4rem; }
+.hw-card p, .hw-card li, .hw-facts, .hw-chip { font-size: 1.05rem; }
+.hw-badge { font-size: 1.05rem; padding: 6px 18px; }
+.hw-notice { font-size: 1.05rem; }
+button[data-baseweb="tab"] { font-size: 1.2rem; }
+.hw-page-sub { display: none; }      /* keep the first projector screen for the result */
+.hw-step b { font-size: 1.1rem; }
+.hw-step small { font-size: .95rem; }
+.hw-hero .stat.main .v { font-size: 5.4rem; }
+.hw-hero .stat .v { font-size: 3.2rem; }
+.hw-hero .stat .l, .hw-hero .stat .n, .hw-hero .caveat { font-size: 1.15rem; }

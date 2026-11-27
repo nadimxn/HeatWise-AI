@@ -1,0 +1,47 @@
+%% HeatWise AI - logical data model (editable Mermaid ER source). CSV files, NOT a SQL database.
+%% Field names come from src/schemas.py TABLE_COLUMNS. Relationships are logical references checked by
+%% validator.validate_tables(); there are no database foreign keys.
+erDiagram
+    HEAT_SLOTS {
+        string slot_id PK
+        string start_time
+        string end_time
+        float  wbgt_c "hypothetical, not measured"
+        string data_origin "synthetic"
+    }
+    TASKS {
+        string task_id PK
+        string task_name
+        string workload "Light | Moderate | Heavy"
+        string required_skill "matched by name to crews.skills"
+        int    duration_slots "must be 1"
+        string earliest_slot FK
+        string deadline_slot FK
+        string baseline_slot FK
+        bool   movable
+    }
+    CREWS {
+        string crew_id PK "fictitious"
+        string skills "semicolon list"
+        string available_slots "semicolon list of slot_id"
+        int    max_tasks
+    }
+    ASSIGNMENT_RULES {
+        string task_id FK
+        string slot_id FK
+        bool   allowed
+        string reason
+    }
+    SCHEDULE_ROW {
+        string task_id FK
+        string slot_id FK
+        string crew_id FK
+        bool   moved
+    }
+    TASKS }o--|| HEAT_SLOTS : "earliest / deadline / baseline slot"
+    CREWS }o--o{ HEAT_SLOTS : "available_slots (list)"
+    ASSIGNMENT_RULES }o--|| TASKS : "task_id"
+    ASSIGNMENT_RULES }o--|| HEAT_SLOTS : "slot_id (one rule per task-slot pair)"
+    SCHEDULE_ROW }o--|| TASKS : "scheduled exactly once if a plan exists"
+    SCHEDULE_ROW }o--|| HEAT_SLOTS : "slot_id"
+    SCHEDULE_ROW }o--|| CREWS : "crew_id (limited by max_tasks)"

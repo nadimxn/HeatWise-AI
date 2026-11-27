@@ -1,0 +1,282 @@
+{
+  "label": "SYNTHETIC DATA \u2014 NOT MMC DATA",
+  "environment": {
+    "os": "Windows-11-10.0.22621-SP0",
+    "python": "3.14.3",
+    "ortools": "9.15.6755",
+    "streamlit": "1.66.1",
+    "pandas": "3.1.0",
+    "pytest": "9.1.1"
+  },
+  "tests": {
+    "command": "python -m pytest -q",
+    "exit_code": 0,
+    "summary_line": "202 passed in 16.46s",
+    "output_tail": "........................................................................ [ 35%]\n........................................................................ [ 71%]\n..........................................................               [100%]\n202 passed in 16.46s"
+  },
+  "results": [
+    {
+      "case": "Four-slot fixture (spec check)",
+      "scenario_change": "Hypothetical WBGT, crews and rules exactly as loaded.",
+      "input_valid": true,
+      "baseline_valid": true,
+      "baseline_score_units": 20.0,
+      "optimised_score_units": 10.0,
+      "pct_change": -50.0,
+      "solver_status": "OPTIMAL",
+      "primary_proven": true,
+      "secondary_proven": true,
+      "tasks_moved": 3,
+      "movable_tasks": 4,
+      "solve_seconds": 0.0044,
+      "variables": 16,
+      "validator_all_pass": true,
+      "note": "Experimental planning-priority score is lower than the baseline (20.0 -> 10.0, -50.0%). This is a proxy, not a measure of risk."
+    },
+    {
+      "case": "Showcase: original conditions",
+      "scenario_change": "Hypothetical WBGT, crews and rules exactly as loaded.",
+      "input_valid": true,
+      "baseline_valid": true,
+      "baseline_score_units": 94.9,
+      "optimised_score_units": 38.7,
+      "pct_change": -59.22,
+      "solver_status": "OPTIMAL",
+      "primary_proven": true,
+      "secondary_proven": true,
+      "tasks_moved": 8,
+      "movable_tasks": 8,
+      "solve_seconds": 0.0265,
+      "variables": 84,
+      "validator_all_pass": true,
+      "note": "Experimental planning-priority score is lower than the baseline (94.9 -> 38.7, -59.2%). This is a proxy, not a measure of risk."
+    },
+    {
+      "case": "Showcase: midday WBGT +2.0 (S4,S5)",
+      "scenario_change": "Hypothetical WBGT raised by +2.0 \u00b0C in slot(s) S4, S5.",
+      "input_valid": true,
+      "baseline_valid": true,
+      "baseline_score_units": 124.9,
+      "optimised_score_units": 42.7,
+      "pct_change": -65.81,
+      "solver_status": "OPTIMAL",
+      "primary_proven": true,
+      "secondary_proven": true,
+      "tasks_moved": 8,
+      "movable_tasks": 8,
+      "solve_seconds": 0.0225,
+      "variables": 84,
+      "validator_all_pass": true,
+      "note": "Experimental planning-priority score is lower than the baseline (124.9 -> 42.7, -65.8%). This is a proxy, not a measure of risk."
+    },
+    {
+      "case": "Showcase: single slot S4 +4.0",
+      "scenario_change": "Hypothetical WBGT raised by +4.0 \u00b0C in slot(s) S4.",
+      "input_valid": true,
+      "baseline_valid": true,
+      "baseline_score_units": 126.9,
+      "optimised_score_units": 46.7,
+      "pct_change": -63.2,
+      "solver_status": "OPTIMAL",
+      "primary_proven": true,
+      "secondary_proven": true,
+      "tasks_moved": 8,
+      "movable_tasks": 8,
+      "solve_seconds": 0.018,
+      "variables": 84,
+      "validator_all_pass": true,
+      "note": "Experimental planning-priority score is lower than the baseline (126.9 -> 46.7, -63.2%). This is a proxy, not a measure of risk."
+    },
+    {
+      "case": "Showcase: CREW-C unavailable",
+      "scenario_change": "Crew CREW-C marked unavailable for every slot.",
+      "input_valid": true,
+      "baseline_valid": false,
+      "baseline_score_units": null,
+      "optimised_score_units": 45.1,
+      "pct_change": null,
+      "solver_status": "OPTIMAL",
+      "primary_proven": true,
+      "secondary_proven": true,
+      "tasks_moved": 8,
+      "movable_tasks": 8,
+      "solve_seconds": 0.0142,
+      "variables": 56,
+      "validator_all_pass": true,
+      "note": "The original baseline violates hard constraints (baseline invalid), so no before/after improvement is calculated."
+    },
+    {
+      "case": "Showcase: CREW-A unavailable",
+      "scenario_change": "Crew CREW-A marked unavailable for every slot.",
+      "input_valid": true,
+      "baseline_valid": false,
+      "baseline_score_units": null,
+      "optimised_score_units": 49.9,
+      "pct_change": null,
+      "solver_status": "OPTIMAL",
+      "primary_proven": true,
+      "secondary_proven": true,
+      "tasks_moved": 8,
+      "movable_tasks": 8,
+      "solve_seconds": 0.0195,
+      "variables": 57,
+      "validator_all_pass": true,
+      "note": "The original baseline violates hard constraints (baseline invalid), so no before/after improvement is calculated."
+    },
+    {
+      "case": "Showcase: CREW-B unavailable",
+      "scenario_change": "Crew CREW-B marked unavailable for every slot.",
+      "input_valid": true,
+      "baseline_valid": false,
+      "baseline_score_units": null,
+      "optimised_score_units": null,
+      "pct_change": null,
+      "solver_status": "INFEASIBLE",
+      "primary_proven": false,
+      "secondary_proven": null,
+      "tasks_moved": null,
+      "movable_tasks": 8,
+      "solve_seconds": 0.0001,
+      "variables": 0,
+      "validator_all_pass": false,
+      "note": "Task T03 (Pipe-rack bracket touch-up) cannot be assigned anywhere: skilled crew (CREW-B) are unavailable in every permitted slot (S3, S4, S5, S6, S7)."
+    },
+    {
+      "case": "Showcase: no 'lifting' skill (infeasible demo)",
+      "scenario_change": "Skill 'lifting' removed from every crew, so tasks requiring it cannot be staffed (expected outcome: explicit INFEASIBLE).",
+      "input_valid": true,
+      "baseline_valid": false,
+      "baseline_score_units": null,
+      "optimised_score_units": null,
+      "pct_change": null,
+      "solver_status": "INFEASIBLE",
+      "primary_proven": false,
+      "secondary_proven": null,
+      "tasks_moved": null,
+      "movable_tasks": 8,
+      "solve_seconds": 0.0001,
+      "variables": 0,
+      "validator_all_pass": false,
+      "note": "Task T01 (Yard cargo restacking) cannot be assigned anywhere: no crew has the required skill 'lifting'."
+    },
+    {
+      "case": "Judge challenge: S4 WBGT set to 35.0",
+      "scenario_change": "Judge challenge \u2014 hypothetical WBGT changed (S4: 30.0 \u2192 35.0 \u00b0C).",
+      "input_valid": true,
+      "baseline_valid": true,
+      "baseline_score_units": 134.9,
+      "optimised_score_units": 48.7,
+      "pct_change": -63.9,
+      "solver_status": "OPTIMAL",
+      "primary_proven": true,
+      "secondary_proven": true,
+      "tasks_moved": 8,
+      "movable_tasks": 8,
+      "solve_seconds": 0.0188,
+      "variables": 84,
+      "validator_all_pass": true,
+      "note": "Experimental planning-priority score is lower than the baseline (134.9 -> 48.7, -63.9%). This is a proxy, not a measure of risk."
+    },
+    {
+      "case": "Judge challenge: T04 locked at S5",
+      "scenario_change": "Hypothetical WBGT, crews and rules exactly as loaded. Locks: T04@S5.",
+      "input_valid": true,
+      "baseline_valid": true,
+      "baseline_score_units": 94.9,
+      "optimised_score_units": 51.5,
+      "pct_change": -45.73,
+      "solver_status": "OPTIMAL",
+      "primary_proven": true,
+      "secondary_proven": true,
+      "tasks_moved": 7,
+      "movable_tasks": 8,
+      "solve_seconds": 0.0179,
+      "variables": 76,
+      "validator_all_pass": true,
+      "note": "Experimental planning-priority score is lower than the baseline (94.9 -> 51.5, -45.7%). This is a proxy, not a measure of risk."
+    },
+    {
+      "case": "Judge challenge: T04 locked at S1 (rule-denied)",
+      "scenario_change": "Hypothetical WBGT, crews and rules exactly as loaded. Locks: T04@S1.",
+      "input_valid": true,
+      "baseline_valid": true,
+      "baseline_score_units": 94.9,
+      "optimised_score_units": null,
+      "pct_change": null,
+      "solver_status": "INFEASIBLE",
+      "primary_proven": false,
+      "secondary_proven": null,
+      "tasks_moved": null,
+      "movable_tasks": 8,
+      "solve_seconds": 0.0,
+      "variables": 0,
+      "validator_all_pass": false,
+      "note": "Judge-challenge lock T04 -> S1 is impossible: rule denies this pair: hypothetical planning restriction: loading gate not yet open."
+    }
+  ],
+  "tradeoff": {
+    "curve": [
+      {
+        "max_moves": 0,
+        "score_units": 94.9,
+        "status": "OPTIMAL"
+      },
+      {
+        "max_moves": 1,
+        "score_units": 78.1,
+        "status": "OPTIMAL"
+      },
+      {
+        "max_moves": 2,
+        "score_units": 65.3,
+        "status": "OPTIMAL"
+      },
+      {
+        "max_moves": 3,
+        "score_units": 56.9,
+        "status": "OPTIMAL"
+      },
+      {
+        "max_moves": 4,
+        "score_units": 51.7,
+        "status": "OPTIMAL"
+      },
+      {
+        "max_moves": 5,
+        "score_units": 46.9,
+        "status": "OPTIMAL"
+      },
+      {
+        "max_moves": 6,
+        "score_units": 43.3,
+        "status": "OPTIMAL"
+      },
+      {
+        "max_moves": 7,
+        "score_units": 40.1,
+        "status": "OPTIMAL"
+      },
+      {
+        "max_moves": 8,
+        "score_units": 38.7,
+        "status": "OPTIMAL"
+      }
+    ],
+    "summary": [
+      "Lowest experimental score found: 38.7 units. It first becomes reachable when up to 8 task(s) may move; HeatWise returns the minimum-score plan with the fewest moves (8).",
+      "At most 0 move(s): lowest score 94.9 (+56.2 units above the minimum).",
+      "At most 1 move(s): lowest score 78.1 (+39.4 units above the minimum).",
+      "At most 2 move(s): lowest score 65.3 (+26.6 units above the minimum).",
+      "At most 3 move(s): lowest score 56.9 (+18.2 units above the minimum).",
+      "At most 4 move(s): lowest score 51.7 (+13.0 units above the minimum).",
+      "At most 5 move(s): lowest score 46.9 (+8.2 units above the minimum).",
+      "At most 6 move(s): lowest score 43.3 (+4.6 units above the minimum).",
+      "At most 7 move(s): lowest score 40.1 (+1.4 units above the minimum).",
+      "HeatWise minimises the experimental score first and operational disruption (moved tasks) second; it never accepts a higher score just to move fewer tasks. The list above shows what such a trade would cost in proxy units so a planner can decide. Proxy values are not measures of occupational heat risk."
+    ],
+    "sample_explanation_T04": "Moved S5 \u2192 S2. Hypothetical WBGT 30.4 \u2192 27.2 \u00b0C (relative +4.6 \u2192 +1.4 \u00b0C); Heavy task, planning weight 4 (priority rank 1); proxy contribution 18.4 \u2192 5.6 units (change -12.8). Crews eligible in S2: CREW-A, CREW-C; assigned CREW-C. Hard constraints (skill, availability, window, allow-rules, crew capacity) were kept.",
+    "baseline_units": 94.9,
+    "optimum_units": 38.7,
+    "moves": 8
+  }
+}

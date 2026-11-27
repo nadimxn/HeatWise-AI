@@ -1,0 +1,11 @@
+task_id,task_name,workload,required_skill,duration_slots,earliest_slot,deadline_slot,baseline_slot,movable
+T01,Yard cargo restacking,Heavy,lifting,1,S1,S8,S4,true
+T02,Quay-side equipment visual inspection,Light,inspection,1,S1,S8,S5,true
+T03,Pipe-rack bracket touch-up,Moderate,maintenance,1,S2,S7,S5,true
+T04,Pallet loading to trucks,Heavy,logistics,1,S1,S6,S5,true
+T05,Drainage channel cleaning,Moderate,cleaning,1,S1,S8,S4,true
+T06,Shift hand-over walk-through,Light,inspection,1,S8,S8,S8,false
+T07,Bulk bag transfer,Heavy,lifting,1,S2,S7,S6,true
+T08,Yard sweeping,Light,cleaning,1,S1,S8,S3,true
+T09,Vendor delivery receipt (fixed appointment),Moderate,logistics,1,S4,S4,S4,false
+T10,Lighting fixture servicing,Moderate,maintenance,1,S3,S8,S6,true
