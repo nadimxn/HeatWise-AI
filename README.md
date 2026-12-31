@@ -1,9 +1,20 @@
+<div align="center">
+
 # HeatWise AI
 
-> **Public copy.** Organiser documents, an internal build prompt, duplicate PDF exports, student ID numbers and the original stock photo files are not included. The pitch deck contains the photos; to rebuild it, download them again as listed in `deliverables/pitch_assets/PHOTO_CREDITS.md`.
-
 **An explainable heat-aware work planning system for industrial operations**
+
 *Protect Workers. Plan Smarter. Explain Every Decision.*
+
+![Python](https://img.shields.io/badge/python-3.12%2B-0E9488?style=flat-square)
+![Streamlit](https://img.shields.io/badge/UI-Streamlit-102A43?style=flat-square)
+![OR-Tools](https://img.shields.io/badge/solver-OR%20Tools%20CP%20SAT-F59E32?style=flat-square)
+![Data](https://img.shields.io/badge/data-synthetic%20only-4A5E73?style=flat-square)
+![Licence](https://img.shields.io/badge/licence-MIT-15803D?style=flat-square)
+
+</div>
+
+![HeatWise AI operations overview](docs/images/overview.png)
 
 > **SYNTHETIC DATA — NOT MMC DATA.**
 > **Simulation only; site-specific WBGT measurements and qualified EHS review required before operational use.**
@@ -11,8 +22,69 @@
 > exposure-limit compliance checker, and it never labels a schedule "safe", "approved" or "compliant".
 
 Built for **MMC Upstart 2026 Catalyst: Igniting Future Innovation** (theme *AI with Purpose*, focus area 04 *Industry 4.0 and
-Future of Work*), School of Computing & Informatics, AIU. The business case is a **fictional** outdoor port/industrial yard
+Future of Work*), School of Computing & Informatics, AIU. The business case is a **fictional** outdoor port and industrial yard
 planner; it is not an MMC deployment.
+
+## Contents
+[What it does](#what-it-does) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Project layout](#project-layout) ·
+[Documentation](#documentation) · [Technical reference](#technical-reference) · [Licence](#licence)
+
+## What it does
+Outdoor industrial work is planned around deadlines, crews and rules. Heat is rarely part of that plan, replanning is manual
+and decisions are hard to explain. HeatWise takes the day's tasks, crews and hourly WBGT values and:
+
+1. **Plans.** Enter or edit tasks, crews and WBGT values in guided tables, with validation as you type.
+2. **Optimises.** One button asks Google OR-Tools CP-SAT for a rule-following schedule that lowers an experimental heat
+   and workload planning score, then moves as few tasks as possible.
+3. **Verifies.** An independent pure-Python validator re-checks every schedule before it is shown.
+4. **Explains.** Every moved task comes with its reasons, constraints, alternatives and a human review reminder.
+
+The "AI" is constraint-based planning and optimisation. It is not machine learning and not a language model, and the app
+needs no internet connection or account.
+
+## Screenshots
+| Task planner | AI Scheduling Lab |
+|:-:|:-:|
+| ![Task planner](docs/images/task-planner.png) | ![AI Scheduling Lab](docs/images/scheduling-lab.png) |
+| **WBGT input** | **Explainability and review** |
+| ![WBGT input](docs/images/wbgt-input.png) | ![Explainability](docs/images/explainability.png) |
+
+## Quick start
+```bash
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m streamlit run app.py
+```
+Then open http://localhost:8501. On macOS or Linux, run `source .venv/bin/activate` first and use `pip` and `python`
+directly. To run the tests, install `requirements-dev.txt` instead and run `python -m pytest -q`.
+
+## Project layout
+```
+app.py                 Streamlit application (five tabs)
+src/                   optimiser, validator, scoring, explanations, export, UI helpers
+assets/                stylesheets (light industrial theme, presentation mode)
+data/                  synthetic CSV inputs and a small test fixture
+tests/                 automated tests (optimiser, validator, interface, documents)
+scripts/               data generation, evaluation, screenshots, document builders
+docs/                  IoT integration notes and README images
+deliverables/          diagrams, reports, evaluation results and the pitch deck
+screenshots/           earlier interface captures
+.streamlit/            theme and server settings
+```
+
+## Documentation
+| Topic | Where |
+|:-|:-|
+| Technical diagrams (architecture, data model, solver flow) | `deliverables/diagrams/` |
+| Evaluation results on synthetic data | `deliverables/evaluation_report.md` |
+| Final pitch deck | `deliverables/HeatWise_AI_Final_10_Slide_Pitch.pdf` |
+| Project summary | `deliverables/project_summary.md` |
+| Optional environmental data source (not connected) | `docs/IOT_INTEGRATION.md` |
+| Third-party licences | `LICENSE_NOTICES.md` |
+| How to contribute | `CONTRIBUTING.md` |
+| Release notes | `CHANGELOG.md` |
+
+## Technical reference
 
 ## Problem and named user
 A **shift / work-planning coordinator** sequences tasks across a few crews and hourly slots. Heat is rarely part of that
@@ -25,20 +97,20 @@ model and not an LLM. There is no runtime LLM, paid API, internet access or clou
 
 ## Architecture (what actually runs)
 ```
-data/*.csv --> data_loader --> validator.validate_tables --> Problem
-                                                      |
-              baseline.build_baseline  <--------------+
-                                                      v
-        optimizer.optimise  (CP-SAT pass 1: min score; pass 2: min moves)
-                                                      v
-   validator.validate_schedule (independent pure Python) + planning_score recompute
-                                                      v
-                 explanations (incl. counterfactual re-solves) --> export (CSV/JSON)
-                                                      v
-                         app.py (Streamlit, 4 tabs) + visualisations (Plotly)
+data/*.csv  →  data_loader  →  validator.validate_tables  →  Problem
+                                                               │
+baseline.build_baseline  ←─────────────────────────────────────┤
+                                                               ▼
+optimizer.optimise   (CP-SAT pass 1: minimise score, pass 2: minimise moves)
+                                                               ▼
+validator.validate_schedule (independent, pure Python) + planning_score recompute
+                                                               ▼
+explanations (with counterfactual re-solves)  →  export (CSV / JSON)
+                                                               ▼
+app.py (Streamlit) + visualisations (Plotly)
 ```
 | File | Role |
-|---|---|
+|:-|:-|
 | `src/schemas.py` | dataclasses, constants (disclaimer, labels, weights) |
 | `src/data_loader.py` | CSV reading; never raises to the UI |
 | `src/validator.py` | table validation (all issues collected) and the **independent schedule validator** (C1–C8) |
@@ -52,9 +124,6 @@ data/*.csv --> data_loader --> validator.validate_tables --> Problem
 ## Technical diagrams
 Slide-ready diagrams (architecture, data model, CP-SAT flow, user journey, responsible-AI safeguards, before/after schedule, workflow) are in `deliverables/diagrams/` as SVG and 3840x2160 PNG, with the editable Mermaid ER source (`03_logical_data_model.mmd`) and an editable draw.io set (`HeatWise_AI_Diagrams.drawio`). `DIAGRAM_INVENTORY.md` lists each diagram, its source, where it appears in the deck (appendix slides 12-17) and how it was verified. Regenerate with `python scripts/capture_diagram_assets.py` then `python scripts/build_diagram_images.py` (needs the dev requirements; Edge or Chrome).
 
-Layout note: the project lives directly in this workspace folder rather than a `heatwise-ai/` sub-folder. Extra files beyond
-the brief: `src/scenarios.py`, `pytest.ini`, `requirements-dev.txt`, `scripts/build_presentation.py`,
-`scripts/capture_screenshots.py`, `.streamlit/config.toml`.
 
 ## Algorithm
 Decision variable `x[j,s,c]=1` if task *j* is in slot *s* with crew *c*. Hard constraints: (1) each task exactly once; (2) at most one
@@ -94,7 +163,7 @@ Tests and evaluation:
 ```bash
 python -m pytest -q
 python scripts/generate_synthetic_data.py
-python scripts/run_evaluation.py --tests     # writes deliverables/demo_results.csv, evaluation_report.md, charts
+python scripts/run_evaluation.py             # writes deliverables/demo_results.csv, evaluation_report.md, charts
 python scripts/build_presentation.py         # rebuilds deliverables/presentation.pptx from the real results
 python scripts/capture_screenshots.py        # optional: real screenshots (needs Edge/Chrome + playwright)
 ```
@@ -131,7 +200,7 @@ Note: `scripts/capture_screenshots.py`, `capture_deck_assets.py` and `capture_di
 All submission documents are generated from the computed results (nothing is typed in by hand). If an input changes, regenerate in this
 order and commit, then build the package from the committed state:
 ```bash
-python scripts/run_evaluation.py --tests        # evaluation_results.json, evaluation_report.md, demo_results.csv, charts
+python scripts/run_evaluation.py                # evaluation_results.json, evaluation_report.md, demo_results.csv, charts
 python scripts/verify_ui.py                     # real-browser checks -> ui_verification_report.md (needs playwright + Edge/Chrome)
 python scripts/capture_deck_assets.py           # element screenshots for the deck
 python scripts/build_presentation.py            # presentation.pptx (then export to presentation.pdf with PowerPoint)
@@ -141,7 +210,7 @@ python scripts/build_license_inventory.py       # LICENSE_NOTICES.md from instal
 python scripts/build_submission_docs.py         # submission_checklist.md + backup_demo_script.md
 python scripts/build_submission_package.py      # submission_package/ and the ZIP (tracked files only; secrets scan; SHA-256 manifest)
 ```
-Team Unicorn (BCS & BDS; leader S M NADIM MAHMUD; presenter Moe Thuzar Win; submission date 29-10-2026). Signatures, ChatGPT details and the team code licence are `[FILL IN]` placeholders. The submission deadline, portal and
+Team Unicorn (BCS & BDS; leader S M NADIM MAHMUD; presenter Moe Thuzar Win; submission date 29-10-2026). Signatures and some declaration details are `[FILL IN]` placeholders. The submission deadline, portal and
 file formats are **not** known and must be confirmed with the organisers (see `deliverables/submission_checklist.md`).
 
 ## Limitations
@@ -157,9 +226,13 @@ file formats are **not** known and must be confirmed with the organisers (see `d
 - *"Cannot optimise"*: fix the listed validation errors in Task Planner (nothing is auto-repaired).
 - *INFEASIBLE*: read the diagnostics; restore a crew/skill/window or lift a rule yourself and re-run.
 - *Sample data missing*: `python scripts/generate_synthetic_data.py`.
-- *Port in use*: `streamlit run app.py --server.port 8502`.
+- *Port in use*: set `port = 8502` under `[server]` in `.streamlit/config.toml`, then start the app again.
 
 ## Authorship and acknowledgements
 Team: **Team Unicorn** (leader S M NADIM MAHMUD; members Moe Thuzar Win, Hnin Shwe Yee Htun). Responsibilities as stated by the team: the leader, project concept and system build-up (directing the AI-assisted build); the 2nd member, slide idea and presenting; the 3rd member, took part in the team meetings. Developed with AI assistance: Claude Code (Claude Sonnet 5.5) created and executed the repository files; ChatGPT (OpenAI) was
 used by the team for ideation, planning, technical consultation, prompt development and review, and did not create or execute
-repository files; see `deliverables/declaration_form.md`. Libraries and licences: `LICENSE_NOTICES.md`. Team licence for own code: **[FILL IN]**.
+repository files; see `deliverables/declaration_form.md`. Libraries and licences: `LICENSE_NOTICES.md`. Licence for the project's own code: MIT (see `LICENSE`).
+
+## Licence
+The project's own code is released under the MIT licence (see `LICENSE`). Third-party libraries keep their own
+licences, listed in `LICENSE_NOTICES.md`.
