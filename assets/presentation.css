@@ -11,7 +11,7 @@
 .hw-card p, .hw-card li, .hw-facts, .hw-chip { font-size: 1.05rem; }
 .hw-badge { font-size: 1.05rem; padding: 6px 18px; }
 .hw-notice { font-size: 1.05rem; }
-button[data-baseweb="tab"] { font-size: 1.2rem; }
+[data-testid="stTab"] p { font-size: 1.2rem; }
 .hw-page-sub { display: none; }      /* keep the first projector screen for the result */
 .hw-step b { font-size: 1.1rem; }
 .hw-step small { font-size: .95rem; }

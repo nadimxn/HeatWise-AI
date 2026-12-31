@@ -130,7 +130,7 @@ def test_hero_is_placed_above_the_run_controls_in_presentation_mode():
     at.toggle(key="present").set_value(True).run()
     order = [m.value for m in at.markdown]
     hero_i = next(i for i, v in enumerate(order) if "<div class='hw-hero'>" in v)
-    chips_i = next(i for i, v in enumerate(order) if "Time limit" in v and "hw-chip" in v)   # run-panel chips
+    chips_i = next(i for i, v in enumerate(order) if "hw-line" in v and "Result is current" in v)   # run-state line
     status_i = next(i for i, v in enumerate(order) if "<div class='hw-status-line'>" in v)   # not the CSS text
     assert hero_i < chips_i < status_i
 
@@ -170,5 +170,5 @@ def test_header_is_compact_but_keeps_the_three_labels_and_disclaimer():
     head = ui.shell_header()
     for label in ("SYNTHETIC DATA", "SIMULATION ONLY", "HUMAN REVIEW REQUIRED", DISCLAIMER):
         assert label in head
-    assert "padding-top: .5rem" in CSS and "margin: 2px 0 8px 0" in CSS
+    assert len(re.findall(r"hw-pill ", head)) == 3 and head.count("hw-notice") == 1      # one slim row, one notice line
     assert "hw-tag" not in head and "Protect Workers" in ui.brand_block()       # tagline lives in the sidebar brand

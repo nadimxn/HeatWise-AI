@@ -21,7 +21,7 @@ PRESENT_CSS = (ROOT / "assets" / "presentation.css").read_text(encoding="utf-8")
 
 # stylesheet hygiene
 def test_css_files_exist_and_load():
-    assert "--bg: #F6F8FB" in CSS and "--teal: #0E9488" in CSS and "--surface: #FFFFFF" in CSS and "--bg-side: #102A43" in CSS
+    assert "--bg: #FFFFFF" in CSS and "--teal: #0E9488" in CSS and "--surface: #FFFFFF" in CSS and "--bg-side: #F7F9FB" in CSS
     assert ui.load_css(False) == CSS and ui.load_css(True).endswith(PRESENT_CSS)
 
 

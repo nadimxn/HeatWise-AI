@@ -17,10 +17,10 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets"
 
 # Light industrial palette (documented in assets/heatwise.css). Text/background pairs are contrast-tested.
 PALETTE = {
-    "bg": "#F6F8FB", "bg_side": "#102A43", "surface": "#FFFFFF", "surface_2": "#EEF3F8", "border": "#D6DEE8",
+    "bg": "#FFFFFF", "bg_side": "#F7F9FB", "surface": "#FFFFFF", "surface_2": "#F6F8FA", "border": "#E3E8EE",
     "text": "#102A43", "muted": "#4A5E73", "teal": "#0E9488", "teal_700": "#0B7A70", "amber": "#F59E32",
     "amber_700": "#8A5200", "red": "#C0392B", "green": "#15803D", "blue": "#2F6FB0", "ink": "#0B1B2B",
-    "side_text": "#E6EEF7", "side_muted": "#A9BCD0",
+    "side_text": "#102A43", "side_muted": "#4A5E73",
 }
 
 # Solver status -> (css class, badge label, one-line meaning). Distinct class AND distinct label for
@@ -53,7 +53,7 @@ MARK_SVG = ("<svg class='hw-mark' viewBox='0 0 48 48' role='img' aria-label='Hea
 
 
 def brand_block() -> str:
-    return (f"<div class='hw-brand'>{MARK_SVG}<div><div class='hw-wordmark'>HEATWISE</div>"
+    return (f"<div class='hw-brand'>{MARK_SVG}<div><div class='hw-wordmark'>HeatWise AI</div>"
             f"<div class='hw-brand-tag'>Protect Workers. Plan Smarter. Explain Every Decision.</div></div></div>")
 
 
@@ -63,13 +63,12 @@ def side_status() -> str:
 
 
 def shell_header() -> str:
-    return (f"<div class='hw-topbar'><div><div class='hw-title'>HeatWise AI</div>"
-            f"<div class='hw-subtitle'>{esc(SUBTITLE)}</div></div>"
+    return (f"<div class='hw-topbar'><div class='hw-id'>{MARK_SVG}<div><div class='hw-title'>HeatWise AI</div>"
+            f"<div class='hw-subtitle'>{esc(SUBTITLE)}</div></div></div>"
             f"<div class='hw-pills'><span class='hw-pill amber'>{esc(SYNTHETIC_LABEL)}</span>"
             f"<span class='hw-pill outline'>SIMULATION ONLY</span>"
             f"<span class='hw-pill red'>HUMAN REVIEW REQUIRED</span></div></div>"
-            f"<div class='hw-notice'><b>{esc(DISCLAIMER)}</b> HeatWise is a planning-research demonstrator, not a "
-            f"heat-illness predictor, work-authorisation tool or exposure-limit checker.</div>")
+            f"<div class='hw-notice'>{esc(DISCLAIMER)}</div>")
 
 
 def page_header(title: str, subtitle: str) -> str:
@@ -81,33 +80,25 @@ def section(title: str) -> str:
 
 
 def footer() -> str:
-    return (f"<div class='hw-foot'><b>{esc(SYNTHETIC_LABEL)}</b> &middot; {esc(DISCLAIMER)} &middot; "
-            f"Review state: {esc(HUMAN_REVIEW_STATE.lower())}.</div>")
+    return (f"<div class='hw-foot'>{esc(SYNTHETIC_LABEL)}. HeatWise is a planning-research demonstrator, not a heat-illness "
+            f"predictor, work-authorisation tool or exposure-limit checker. Review state: {esc(HUMAN_REVIEW_STATE.lower())}.</div>")
 
 
-ICONS = {   # 24x24 stroke icons (Feather-style paths), drawn inline; no external assets
-    "clock": "<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>",
-    "list": "<path d='M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'/>",
-    "users": "<circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5'/>"
-             "<path d='M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2'/>",
-    "check": "<circle cx='12' cy='12' r='9'/><path d='M8 12.5l2.7 2.7L16 9.5'/>",
-    "alert": "<path d='M12 3.5l9.5 16.5h-19z'/><path d='M12 10v4.5M12 17.5h.01'/>",
-    "thermo": "<path d='M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z'/>",
-}
-TILE_TONE = {"teal": "", "amber": " amber", "red": " red", "green": " green", "blue": " blue"}
+def line(text_html: str, tone: str = "") -> str:
+    """One quiet status line: coloured dot + words. text_html must already be safe."""
+    return f"<div class='hw-line'><span class='dot {esc(tone)}'></span><span>{text_html}</span></div>"
 
 
-def icon_tile(name: str, tone: str = "teal") -> str:
-    path = ICONS.get(name, "")
-    return (f"<div class='hw-tile{TILE_TONE.get(tone, '')}' aria-hidden='true'><svg viewBox='0 0 24 24' fill='none' "
-            f"stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>{path}</svg></div>")
+def input_status(n_errors: int, n_warnings: int) -> str:
+    state = "ERRORS" if n_errors else "VALID"
+    return line(f"<b>Input status: {state}</b> &nbsp; {n_errors} errors, {n_warnings} warnings",
+                "red" if n_errors else ("amber" if n_warnings else "green"))
 
 
-def kpi_card(label: str, value, note: str = "", tone: str = "teal", icon: str = "") -> str:
-    tile = icon_tile(icon, tone) if icon else ""
+def kpi_card(label: str, value, note: str = "", tone: str = "") -> str:
     ncls = f" {esc(tone)}" if tone in ("green", "red", "amber") else ""
-    return (f"<div class='hw-kpi'><div><div class='l'>{esc(label)}</div><div class='v'>{esc(value)}</div>"
-            f"<div class='n{ncls}'>{esc(note)}</div></div>{tile}</div>")
+    return (f"<div class='hw-kpi'><div class='l'>{esc(label)}</div><div class='v'>{esc(value)}</div>"
+            f"<div class='n{ncls}'>{esc(note)}</div></div>")
 
 
 def card(title: str, body_html: str, tone: str = "") -> str:
@@ -166,10 +157,10 @@ def wbgt_source_line(origins, n_edited: int, n_total: int) -> str:
         label = "Mixed sources: " + ", ".join(o)
         note = "provenance not independently verified"
     edited = f"{n_edited} of {n_total} slots changed by you" if n_edited else "no slots changed by you"
-    return (f"<div class='hw-datasrc'><span><b>Source:</b> {esc(label)}</span>{chip(note, 'amber')}{chip(edited, 'grey')}</div>")
+    return line(f"<b>Source:</b> {esc(label)} ({esc(note)}), {esc(edited)}", "amber")
 
 
-def hypothetical_notice(text: str = "Hypothetical WBGT — a synthetic input. Not a weather forecast and not a "
+def hypothetical_notice(text: str = "Hypothetical WBGT: a synthetic input, not a weather forecast and not a "
                                     "site measurement.") -> str:
     return f"<div class='hw-hypo'>{esc(text)}</div>"
 

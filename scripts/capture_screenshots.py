@@ -96,6 +96,8 @@ def main() -> None:
             page.get_by_role("button", name="Generate Optimised Schedule").click()
             wait_run(page, 1)
             shot("03_scheduling_lab_before_after.png")
+            page.get_by_text("solver details, trade-off analysis and graphs", exact=False).first.click()
+            time.sleep(1)
             lab_view("Heat vs workload")
             shot("03b_heat_vs_workload.png")
             lab_view("Score & trade-off")
@@ -148,7 +150,8 @@ def main() -> None:
             page.get_by_role("button", name="Clear challenge & re-run").click()
             wait_run(page, 7)
             page.set_viewport_size({"width": 1280, "height": 720})     # typical projector
-            page.get_by_text("Presentation mode").click()          # toggle in the sidebar
+            page.locator('[data-testid="stExpandSidebarButton"]').click()      # settings start closed
+            page.get_by_text("Presentation mode").click()
             page.wait_for_selector(".hw-hero", timeout=20000)
             shot("09_presentation_mode_lab.png")
             browser.close()

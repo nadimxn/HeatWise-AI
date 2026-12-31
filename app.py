@@ -78,7 +78,7 @@ TABLE_HINTS = {
 }
 
 st.set_page_config(page_title="HeatWise AI", page_icon="\U0001F321️", layout="wide",
-                   initial_sidebar_state="auto")
+                   initial_sidebar_state="collapsed")
 present = bool(st.session_state.get("present", False))
 st.markdown(f"<style>{ui.load_css(present)}</style>", unsafe_allow_html=True)
 
@@ -93,11 +93,10 @@ def footer() -> None:
 
 
 def show_chart(fig, key: str, alt: str) -> None:
-    """Chart inside a bordered card, with shared Plotly config; larger type in presentation mode."""
+    """Chart straight on the page, with shared Plotly config; larger type in presentation mode."""
     if present:
         viz.present_style(fig)
-    with st.container(border=True):
-        st.plotly_chart(fig, key=key, config=viz.PLOT_CONFIG, alt=alt)
+    st.plotly_chart(fig, key=key, config=viz.PLOT_CONFIG, alt=alt)
 
 
 def guarded(section: str):
@@ -227,15 +226,13 @@ def go_tab(label: str) -> None:
 
 
 def show_status(res) -> None:
-    """Badge + meaning, then a native alert whose type matches the solver status (never conflated)."""
+    """Badge + meaning. Anything other than OPTIMAL also gets a native alert of the matching type (never conflated)."""
     html(ui.status_line(res.status, res.headline))
-    if res.status == "OPTIMAL":
-        st.success(res.headline)
-    elif res.status == "FEASIBLE":
+    if res.status == "FEASIBLE":
         st.warning(res.headline)
     elif res.status == "UNKNOWN":
         st.info(res.headline)
-    else:
+    elif res.status != "OPTIMAL":
         st.error(res.headline)
 
 
@@ -394,7 +391,6 @@ if "working" not in st.session_state:
 
 # shell
 html(ui.shell_header())
-journey_box = st.container()             # filled once the inputs and the latest run have been evaluated
 
 with st.sidebar:
     html(ui.brand_block())
@@ -422,14 +418,12 @@ with st.sidebar:
                                help="Larger KPI and chart typography and a reduced sidebar for a projector. "
                                     "Results and numbers are identical.")
     if not present_toggle:
-        html("<div class='hw-side-h'>About</div>")
-        with st.expander("What is the 'AI' here?"):
+        with st.expander("About and responsible use"):
             st.write("Constraint-based automated planning and optimisation with **Google OR-Tools CP-SAT**. "
                      "It is not a machine-learning disease-risk model and not an LLM; there is no runtime LLM "
                      "or paid API.")
-        html("<div class='hw-side-h'>Responsible use</div>")
-        st.caption("Synthetic data only. Simulation only. A qualified EHS professional must review any plan.")
-        st.caption("FUTURE WORK (not built): live WBGT sensor feeds, multi-slot tasks, rest-cycle modelling.")
+            st.caption("Synthetic data only. Simulation only. A qualified EHS professional must review any plan.")
+            st.caption("FUTURE WORK (not built): live WBGT sensor feeds, multi-slot tasks, rest-cycle modelling.")
     else:
         html(ui.chip("SIMULATION ONLY", "amber"))
     html(ui.side_status())
@@ -442,14 +436,13 @@ t_over, t_plan, t_wbgt, t_lab, t_exp = st.tabs(["Operations Overview", "Task Pla
 # ================================================================ TASK PLANNER (guided editors first)
 working: dict = {}
 with t_plan:
-    html(ui.page_header("Task Planner", "Enter your tasks, then set each crew's skills and availability. Your values "
-                                        "are never changed silently, and every edit marks earlier results stale."))
+    html(ui.page_header("Task Planner", "List the work, then say which crews can do it and when."))
     planner_status = st.container()          # filled once the inputs have been validated (below)
 
 with t_wbgt:
-    html(ui.page_header("WBGT Input", "Enter the WBGT measurement for each work period. Values you type are "
-                                      "labelled user-entered; they are never presented as verified site measurements."))
+    html(ui.page_header("WBGT Input", "Type one heat value (WBGT, °C) for each hour. The chart follows as you type."))
     wbgt_status = st.container()             # filled once the inputs have been validated (below)
+    wbgt_left, wbgt_right = st.columns([1, 1.25], gap="large")
 
 
 @guarded("Task Planner (editors)")
@@ -465,8 +458,7 @@ def render_editors() -> None:
 
     # step 1: tasks
     html(ui.section("Step 1 · Tasks"))
-    st.caption("One row per task. Choose from the lists; the checks run as you type. Tasks last exactly one slot in this "
-               "version, and Movable = false pins a task to its original slot.")
+    st.caption("Click a cell to change it. Each task lasts one slot.")
     task_skill_opts = sorted(set(skills_all) | {v for v in base["tasks"]["required_skill"] if v})
     cfg = {}
     for col, (label, helptext) in COLUMN_GUIDE["tasks"].items():
@@ -485,13 +477,14 @@ def render_editors() -> None:
                             alt="Editable table: Tasks")
     working["tasks"] = clean(edited, "tasks")
 
-    with st.expander("Add a task (guided form)"):
+    act = st.columns([1, 1, 3])
+    with act[0].popover("Add a task", width="stretch"):
         with st.form("add_task_form", border=False):
-            r1 = st.columns([2, 1, 1])
-            r1[0].text_input("Task name", key="nt_name", placeholder="e.g. Quay-side crane inspection")
-            r1[1].selectbox("Workload", list(WORKLOADS), key="nt_workload",
+            st.text_input("Task name", key="nt_name", placeholder="e.g. Quay-side crane inspection")
+            r1 = st.columns(2, vertical_alignment="bottom")
+            r1[0].selectbox("Workload", list(WORKLOADS), key="nt_workload",
                             help="Light / Moderate / Heavy: a coarse planning category (weights 1/2/4), not a metabolic class.")
-            r1[2].checkbox("Movable", value=True, key="nt_movable", help="Untick to pin the task to its original slot.")
+            r1[1].checkbox("Movable", value=True, key="nt_movable", help="Untick to pin the task to its original slot.")
             r2 = st.columns(2)
             r2[0].selectbox("Required skill", skills_all or [""], key="nt_skill")
             r2[1].text_input("...or a new skill", key="nt_skill_new", help="Leave empty to use the skill chosen on the left.")
@@ -504,21 +497,21 @@ def render_editors() -> None:
                         help="A missing task/slot rule means NOT allowed. The rows are added to the rules table so you can "
                              "see and change them.")
             st.form_submit_button("Add task", on_click=add_task_cb, type="primary")
-    with st.expander("Remove a task"):
+    with act[1].popover("Remove a task", width="stretch"):
         ids = list(working["tasks"]["task_id"])
         st.selectbox("Task to remove", ids or [""], key="rm_task")
         st.button("Remove task and its rules", on_click=remove_task_cb, key="rm_task_btn", disabled=not ids)
 
     # step 2: crews and availability
     html(ui.section("Step 2 · Crews and availability"))
-    st.caption("Fictitious crews. A task can only go to a crew whose skills include the task's skill and who is available "
-               "in that slot. Skills and slots are semicolon-separated in the table; the guided form below uses lists.")
+    st.caption("A task goes only to a crew that has its skill and is available in that slot.")
     cfg = {col: st.column_config.TextColumn(label, help=helptext) for col, (label, helptext) in COLUMN_GUIDE["crews"].items()}
     edited = st.data_editor(base["crews"], key=f"ed_crews_{ver}", num_rows="dynamic", column_config=cfg, hide_index=True,
                             alt="Editable table: Crews")
     working["crews"] = clean(edited, "crews")
 
-    with st.expander("Update crew skills and availability (guided form)"):
+    act = st.columns([1, 1, 3])
+    with act[0].popover("Add or edit a crew", width="stretch"):
         crew_list = list(prev["crews"]["crew_id"])
         pick = st.selectbox("Crew", [*crew_list, NEW_CREW], key="cr_pick")
         if st.session_state.get("cr_prev") != (pick, ver):                 # prefill before the widgets are created
@@ -538,7 +531,7 @@ def render_editors() -> None:
         st.multiselect("Available time slots", slot_opts, key="cr_slots")
         st.number_input("Max tasks per day", min_value=0, step=1, key="cr_max")
         st.button("Save crew", on_click=save_crew_cb, type="primary", key="cr_save")
-    with st.expander("Remove a crew"):
+    with act[1].popover("Remove a crew", width="stretch"):
         st.selectbox("Crew to remove", list(working["crews"]["crew_id"]) or [""], key="rm_crew")
         st.button("Remove crew", on_click=remove_crew_cb, key="rm_crew_btn", disabled=not len(working["crews"]))
 
@@ -596,11 +589,8 @@ def render_wbgt() -> None:
     base_h = st.session_state.base["heat_slots"]
     view = to_edit_view(base_h)
     info = sa.describe_source(st.session_state.get("data_source", sa.MANUAL))
-    html(ui.section("Hourly WBGT by time slot"))
     if info["selected"] != sa.MANUAL:
         st.info(info["message"])
-    st.caption("Edit a value to replace it. Add a row for another time slot; remove a row to delete a slot. WBGT = Wet Bulb "
-               "Globe Temperature, in °C. Time slots must be chronological and one hour long in this version.")
     cfg = {"Time slot": st.column_config.TextColumn("Time slot", help="Unique ID such as S1; tasks, crews and rules refer to it."),
            "Start": st.column_config.TextColumn("Start", help="24-hour HH:MM."),
            "End": st.column_config.TextColumn("End", help="HH:MM, after the start time."),
@@ -613,7 +603,7 @@ def render_wbgt() -> None:
     st.session_state.working["heat_slots"] = working["heat_slots"].copy()
 
 
-with t_wbgt:
+with wbgt_left:
     render_wbgt()
 if "heat_slots" not in working:                    # editor failed: fall back to the last good table
     working["heat_slots"] = st.session_state.working["heat_slots"].copy()
@@ -708,10 +698,6 @@ def journey_steps() -> list:
     return steps
 
 
-with journey_box:
-    html(ui.journey(journey_steps()))
-
-
 def issues_panel(rep) -> None:
     if rep.errors:
         st.error(f"{len(rep.errors)} error(s) must be fixed before optimising. HeatWise will not guess or "
@@ -736,21 +722,10 @@ with wbgt_status:
         st.error("Fix these WBGT / time-slot errors before optimising: " + " | ".join(str(i) for i in h_issues if i.severity == "error"))
     for i in (x for x in h_issues if x.severity == "warning"):
         st.warning(str(i))
-    if not h_issues:
-        st.success("WBGT values and time slots passed validation.")
 
 
 with planner_status:
-    n_err, n_warn = len(report.errors), len(report.warnings)
-    k = st.columns(3)
-    k[0].markdown(ui.kpi_card("Input status", "VALID" if report.ok else "ERRORS",
-                              "All four tables passed validation" if report.ok else "Fix the errors below to optimise",
-                              "green" if report.ok else "red", "check" if report.ok else "alert"),
-                  unsafe_allow_html=True)
-    k[1].markdown(ui.kpi_card("Errors", n_err, "must be fixed", "red" if n_err else "teal", "alert"),
-                  unsafe_allow_html=True)
-    k[2].markdown(ui.kpi_card("Warnings", n_warn, "worth a look; not blocking", "amber" if n_warn else "teal",
-                              "alert"), unsafe_allow_html=True)
+    html(ui.input_status(len(report.errors), len(report.warnings)))
 
 
 @guarded("Task Planner (checks)")
@@ -788,42 +763,63 @@ with t_plan:
 @guarded("WBGT Input (preview)")
 def render_wbgt_preview() -> None:
     if problem:
-        html(ui.section("Preview"))
         show_chart(viz.wbgt_figure(problem, None if {s.data_origin.lower() for s in problem.slots} == {"synthetic"}
                                    else "WBGT by slot (as entered; not independently verified)"),
                    "wbgt_chart_input", "Bar chart of WBGT for each one-hour slot")
-    footer()
 
 
-with t_wbgt:
+with wbgt_right:
     render_wbgt_preview()
+with t_wbgt:
+    st.caption("WBGT = Wet Bulb Globe Temperature. Add a row for another hour; hours must follow each other. Values you type are "
+               "labelled user-entered, not verified site measurements.")
+    footer()
 
 
 # ================================================================ OPERATIONS OVERVIEW
 with t_over:
     @guarded("Operations Overview")
     def render_overview() -> None:
-        html(ui.page_header("Operations Overview", "A fictional outdoor port / industrial yard planning day. Pick a "
-                            "scenario, check the inputs, then solve in the AI Scheduling Lab."))
-        with st.container(border=True, key="scenario_card"):
-            st.markdown("**Scenario picker**")
-            st.radio("Scenario picker", SCENARIOS, key="sc_name", horizontal=True, label_visibility="collapsed",
-                     help="Each scenario transforms the loaded data; the optimiser then re-solves it.")
-            if sc_name == "Midday higher WBGT":
-                pc = st.columns(2)
-                with pc[0]:
-                    st.slider("Raise hypothetical WBGT by (°C)", 0.5, 6.0, 2.0, 0.5, key="sc_delta")
-                with pc[1]:
-                    st.multiselect("In slot(s)", slot_ids, default=None, key="sc_slots",
-                                   placeholder="Default: slots starting 12:00–13:59")
-            elif sc_name == "Crew unavailable":
-                if crew_ids:
-                    st.selectbox("Crew that becomes unavailable", crew_ids, index=len(crew_ids) - 1, key="sc_crew")
-            elif sc_name.startswith("Infeasible"):
-                if skills:
-                    st.selectbox("Skill removed from every crew", skills,
-                                 index=skills.index("lifting") if "lifting" in skills else 0, key="sc_skill")
-            html(ui.card("Scenario in effect", f"<p>{ui.esc(sc_desc)}</p>", "teal"))
+        head, go = st.columns([3, 2], vertical_alignment="center")
+        with head:
+            html(ui.page_header("Operations Overview", "Check today's inputs, then generate a schedule."))
+        b1, b2 = go.columns(2)
+        b1.button("Review tasks", on_click=go_tab, args=("Task Planner",), key="go_planner", width="stretch")
+        b2.button("Open AI Scheduling Lab", on_click=go_tab, args=("AI Scheduling Lab",), key="go_lab", type="primary",
+                  width="stretch")
+        html(ui.journey(journey_steps()))
+
+        if problem is not None:
+            n_fixed = sum(not t.movable for t in problem.tasks)
+            capacity = sum(c.max_tasks for c in problem.crews)
+            k = st.columns(4)
+            for col, card in zip(k, (
+                    ui.kpi_card("Time slots", len(problem.slots), f"{problem.slots[0].start}–{problem.slots[-1].end}"),
+                    ui.kpi_card("Tasks", len(problem.tasks), f"{len(problem.tasks) - n_fixed} movable, {n_fixed} fixed"),
+                    ui.kpi_card("Crews", len(problem.crews), f"room for {capacity} tasks"),
+                    ui.kpi_card("Original plan", "VALID", f"score {baseline.cost_tenths / 10:.1f} (experimental)", "green")
+                    if baseline.valid else
+                    ui.kpi_card("Original plan", "INVALID", f"{len(baseline.violations)} rule(s) broken", "red"))):
+                with col:
+                    html(card)
+
+        html(ui.section("Scenario"))
+        st.radio("Scenario picker", SCENARIOS, key="sc_name", horizontal=True, label_visibility="collapsed")
+        if sc_name == "Midday higher WBGT":
+            pc = st.columns(2)
+            with pc[0]:
+                st.slider("Raise hypothetical WBGT by (°C)", 0.5, 6.0, 2.0, 0.5, key="sc_delta")
+            with pc[1]:
+                st.multiselect("In slot(s)", slot_ids, default=None, key="sc_slots",
+                               placeholder="Default: slots starting 12:00–13:59")
+        elif sc_name == "Crew unavailable":
+            if crew_ids:
+                st.selectbox("Crew that becomes unavailable", crew_ids, index=len(crew_ids) - 1, key="sc_crew")
+        elif sc_name.startswith("Infeasible"):
+            if skills:
+                st.selectbox("Skill removed from every crew", skills,
+                             index=skills.index("lifting") if "lifting" in skills else 0, key="sc_skill")
+        st.caption(sc_desc)
         if problem is None:
             st.error("The current data has validation errors, so the overview cannot be drawn. "
                      "Open **Task Planner** to see and fix them.")
@@ -831,172 +827,44 @@ with t_over:
             footer()
             return
 
-        with st.container(border=True, key="next_step"):
-            c1, c2 = st.columns([2, 3])
-            with c1:
-                html("<div class='hw-nextstep'><p><b>Next:</b> enter your tasks and crews, check the WBGT values, then "
-                     "generate the schedule. Your scenario, edits and results are kept.</p></div>")
-            with c2:
-                b1, b2 = st.columns(2)
-                b1.button("Review tasks", on_click=go_tab, args=("Task Planner",), key="go_planner", width="stretch",
-                          help="Open the Task Planner (steps 1 and 2).")
-                b2.button("Open AI Scheduling Lab", on_click=go_tab, args=("AI Scheduling Lab",), key="go_lab",
-                          type="primary", width="stretch", help="Open the AI Scheduling Lab to optimise (step 4).")
-        n_fixed = sum(not t.movable for t in problem.tasks)
-        capacity = sum(c.max_tasks for c in problem.crews)
-        k = st.columns(4)
-        k[0].markdown(ui.kpi_card("Time slots", len(problem.slots),
-                                  f"{problem.slots[0].start}–{problem.slots[-1].end}, one-hour slots",
-                                  "teal", "clock"), unsafe_allow_html=True)
-        k[1].markdown(ui.kpi_card("Tasks", len(problem.tasks), f"{len(problem.tasks) - n_fixed} movable · "
-                                                                  f"{n_fixed} fixed", "blue", "list"),
-                      unsafe_allow_html=True)
-        k[2].markdown(ui.kpi_card("Crews", len(problem.crews), f"fictitious IDs · capacity {capacity} tasks",
-                                  "teal", "users"), unsafe_allow_html=True)
-        if baseline.valid:
-            k[3].markdown(ui.kpi_card("Original plan", "VALID", f"proxy score {baseline.cost_tenths / 10:.1f} units",
-                                      "green", "check"), unsafe_allow_html=True)
-        else:
-            k[3].markdown(ui.kpi_card("Original plan", "INVALID", f"{len(baseline.violations)} hard-constraint "
-                                                                  "violation(s); see Task Planner", "red", "alert"),
-                          unsafe_allow_html=True)
-
         all_synthetic = {s.data_origin.lower() for s in problem.slots} == {"synthetic"}
-        left, right = st.columns([1.7, 1])
-        with left:
-            html(ui.section("WBGT by slot"))
-            html(ui.hypothetical_notice() if all_synthetic else ui.hypothetical_notice(
-                "WBGT as entered by the user: a planning input, not a forecast and not independently verified."))
-            show_chart(viz.wbgt_figure(problem, None if all_synthetic else "WBGT by slot (as entered; not independently verified)"),
-                       "wbgt_chart", "Bar chart of WBGT for each one-hour slot")
-            vals = [(s.wbgt_c, s.slot_id) for s in problem.slots]
-            lo, hi = min(vals), max(vals)
-            html(ui.chip(f"Coolest: {lo[1]} {lo[0]:.1f} °C", "teal") +
-                 ui.chip(f"Hottest: {hi[1]} {hi[0]:.1f} °C", "amber") +
-                 ui.chip(f"Spread: {hi[0] - lo[0]:.1f} °C") + ui.chip("hypothetical" if all_synthetic else "user-entered", "grey"))
-        with right:
-            html(ui.section("Data provenance"))
+        show_chart(viz.wbgt_figure(problem, None if all_synthetic else "WBGT by slot (as entered; not independently verified)"),
+                   "wbgt_chart", "Bar chart of WBGT for each one-hour slot")
+        html(ui.hypothetical_notice() if all_synthetic else ui.hypothetical_notice(
+            "WBGT as entered by the user: a planning input, not a forecast and not independently verified."))
+        with st.expander("Original plan and data source"):
+            show_chart(viz.gantt_figure(problem, placements_from_baseline(problem, baseline),
+                                        "Original plan (slot per task)"), "gantt_orig_overview",
+                       "Gantt chart of the original plan: one bar per task in its original slot")
             origins = ", ".join(sorted({s.data_origin for s in problem.slots}))
-            html(ui.card("Synthetic and reproducible" if all_synthetic else "Includes user-entered WBGT",
-                         ui.bullets([f"Label: {SYNTHETIC_LABEL}", f"WBGT origin field: {origins}",
-                                     f"Source: {st.session_state.source}",
-                                     "Generator: scripts/generate_synthetic_data.py, seed 2026",
-                                     "No personal or biometric data; crews are fictitious IDs"]), "teal" if all_synthetic else "amber"))
-            html(ui.section("Simulation only"))
-            html(ui.card("Human review required",
-                         "<p>" + ui.esc(DISCLAIMER) + "</p><p>The optimiser proposes a plan for a human to "
-                         "review. It does not approve or authorise any work, and its output is not a certification.</p>", "amber"))
-        html(ui.section("Original plan"))
-        show_chart(viz.gantt_figure(problem, placements_from_baseline(problem, baseline),
-                                    "Original plan (slot per task)"), "gantt_orig_overview",
-                   "Gantt chart of the original plan: one bar per task in its original slot")
+            c = st.columns(2)
+            with c[0]:
+                html(ui.card("Data source", ui.bullets([
+                    f"Label: {SYNTHETIC_LABEL}", f"WBGT origin: {origins}", f"Source: {st.session_state.source}",
+                    "Generator: scripts/generate_synthetic_data.py, seed 2026",
+                    "No personal or biometric data; crews are fictitious IDs"])))
+            with c[1]:
+                html(ui.card("Human review required",
+                             "<p>" + ui.esc(DISCLAIMER) + "</p><p>The optimiser proposes a plan for a human to "
+                             "review. It does not approve or authorise any work, and its output is not a certification.</p>", "amber"))
         footer()
 
     render_overview()
 
 # ================================================================ AI SCHEDULING LAB
 with t_lab:
-    @guarded("AI Scheduling Lab")
-    def render_lab() -> None:
-        html(ui.page_header("AI Scheduling Lab", "Generate a proposed schedule from your tasks, crews and WBGT values. The "
-                            "optimiser runs on your data each time; nothing here is pre-computed."))
-        hero_slot = st.container()          # presentation mode: the result highlight goes here, above the controls
-        if problem is None:
-            st.error("**Cannot optimise:** the inputs have validation errors. Fix them in *Task Planner*:")
-            for i in report.errors[:12]:
-                st.write(f"- {i}")
-            footer()
-            return
-        n_run = st.session_state.get("n_runs", 0)
-        r = st.session_state.get("run")
-
-        with st.container(border=True, key="run_panel"):
-            c1, c2 = st.columns([3, 2])
-            with c1:
-                chips = (ui.chip(f"Scenario: {sc_name}", "teal") + ui.chip(f"{len(problem.tasks)} tasks") +
-                         ui.chip(f"{len(problem.crews)} crews") + ui.chip(f"{len(problem.slots)} slots") +
-                         ui.chip(f"Time limit {time_limit} s per pass") +
-                         (ui.chip("Judge challenge active", "amber") if challenge_active else ""))
-                html(f"<div>{chips}</div>")
-                clicked = st.button("Generate Optimised Schedule", type="primary", key="optimise_btn",
-                                    help="Runs the CP-SAT optimiser on the data as currently edited and "
-                                         "scenario-adjusted.")
-            with c2:
-                if not r:
-                    html(ui.empty_state("No result yet", "Press Generate Optimised Schedule to compute one."))
-                elif r["sig"] != sig:
-                    html(ui.empty_state("Result is stale", "Inputs, scenario or settings changed since run "
-                                                           f"#{r['n']}."))
-                else:
-                    html(ui.empty_state("Result is current", f"Run #{r['n']} at {r['at']} matches the inputs "
-                                                             "shown above."))
-
-        with st.expander("Advanced settings: Judge challenge and scenario testing — change a hypothetical WBGT value or lock a task, "
-                         "then re-run the real optimiser", expanded=challenge_active):
-            slot_opts = [s_.slot_id for s_ in problem.slots]
-            cA, cB = st.columns(2)
-            with cA:
-                st.markdown("**Change a hypothetical WBGT value**")
-                sl = st.selectbox("Slot", slot_opts, key="ch_slot")
-                cur = next(s_.wbgt_c for s_ in problem.slots if s_.slot_id == sl)
-                if st.session_state.get("ch_slot_prev") != (sl, cur):
-                    st.session_state["ch_value"] = float(cur)
-                    st.session_state["ch_slot_prev"] = (sl, cur)
-                st.number_input("New hypothetical WBGT (°C)", min_value=0.0, max_value=50.0, step=0.1,
-                                format="%.1f", key="ch_value")
-                st.button("Apply WBGT change & re-run optimiser", on_click=ch_apply_wbgt, key="ch_apply_wbgt")
-            with cB:
-                st.markdown("**Lock a task into a slot** (extra hard constraint)")
-                tsel = st.selectbox("Task", [t_.task_id for t_ in problem.tasks], key="ch_task")
-                if st.session_state.get("ch_task_prev") != tsel:
-                    st.session_state["ch_lock_slot"] = problem.slots[problem.task(tsel).baseline].slot_id
-                    st.session_state["ch_task_prev"] = tsel
-                st.selectbox("Lock to slot", slot_opts, key="ch_lock_slot")
-                st.button("Lock task & re-run optimiser", on_click=ch_apply_lock, key="ch_apply_lock")
-            if challenge_active:
-                parts = [f"{k}: WBGT set to {v:.1f} °C" for k, v in ch_wbgt.items()] + \
-                        [f"{k} locked at {v}" for k, v in ch_locks_ids.items()]
-                st.info("Active challenge — " + "; ".join(parts))
-                st.button("Clear challenge & re-run", on_click=ch_clear, key="ch_clear")
-            st.caption("Challenges are applied to the data, then the real CP-SAT optimiser re-solves from scratch. "
-                       "An impossible lock returns INFEASIBLE with the reason; nothing is relaxed.")
-
-        auto = st.session_state.pop("auto_run", False)
-        if clicked or auto:
-            with st.spinner("Solving with OR-Tools CP-SAT…"):
-                t0 = time.perf_counter()
-                bcrews = baseline.crew_map if baseline.valid else None
-                result = optimise(problem, settings, baseline_crews=bcrews, locks=locks or None)
-                expl = explain(problem, baseline, result, settings, locks=locks or None) \
-                    if result.has_schedule else None
-                curve = tradeoff_curve(problem, settings, locks or None, bcrews) if result.has_schedule else []
-                ref = None
-                if challenge_active:                       # same scenario, without the challenge
-                    rep0 = validate_tables(eff0)
-                    if rep0.ok:
-                        b0 = build_baseline(rep0.problem)
-                        r0 = optimise(rep0.problem, settings, baseline_crews=b0.crew_map if b0.valid else None)
-                        ref = dict(problem=rep0.problem, baseline=b0, result=r0)
-                total = time.perf_counter() - t0
-            st.session_state.n_runs = n_run + 1
-            st.session_state.run = dict(
-                sig=sig, problem=problem, baseline=baseline, result=result, expl=expl, curve=curve, ref=ref,
-                scenario=sc_name, desc=sc_desc, total=total, n=n_run + 1, at=datetime.now().strftime("%H:%M:%S"),
-                challenge={"wbgt_overrides_c": ch_wbgt, "locks": ch_locks_ids, "description": ch_desc})
-            st.rerun()
+    def render_results(r, hero_slot) -> None:
+        """Status, proposed schedule, chart, score, then collapsed detail."""
         if not r:
-            st.info("No result yet. Press **Generate Optimised Schedule** to compute one.")
-            footer()
+            html(ui.empty_state("No schedule yet", "Press Generate Optimised Schedule. It takes a few seconds."))
             return
         if r["sig"] != sig:
             st.warning("The inputs, scenario or solver settings changed since the last run, so that result is "
                        "hidden as stale. Press **Generate Optimised Schedule** to recompute.")
-            footer()
             return
         res, base, p, ex = r["result"], r["baseline"], r["problem"], r["expl"]
-        st.caption(f"Run #{r['n']} at {r['at']} · scenario: {r['scenario']} · recomputed from current data")
-
         show_status(res)
+        st.caption(f"Run #{r['n']} at {r['at']}")
         if not res.has_schedule:
             st.markdown("**No schedule was produced and no constraint was relaxed.** Reasons / diagnostics:")
             for m in res.messages:
@@ -1007,7 +875,6 @@ with t_lab:
             elif res.status == "UNKNOWN":
                 st.markdown("**What to try:** raise the time limit in the sidebar and re-run. UNKNOWN is not a "
                             "proof that the problem is infeasible.")
-            footer()
             return
 
         cmp = compare_scores(base.cost_tenths, res.cost_tenths, base.valid, res.primary_proven)
@@ -1037,48 +904,33 @@ with t_lab:
         st.dataframe(sched_df, hide_index=True)
         st.caption(f"{res.moves} of {sum(t.movable for t in p.tasks)} movable tasks moved; "
                    f"{sum(not t.movable for t in p.tasks)} fixed. A proposal for human review, not an approved plan.")
-        chips = ""
-        for t in p.tasks:
-            a = amap[t.task_id]
-            w = workload_weight(t.workload)
-            chips += ui.move_chip(t.task_id, p.slots[t.baseline].slot_id, p.slots[a.slot_index].slot_id,
-                                  w * rel[a.slot_index] - w * rel[t.baseline], fixed=not t.movable,
-                                  locked=t.task_id in locks)
-        with st.expander("Task movement summary (chips)"):
-            html(f"<div>{chips}</div>")
-            st.caption("Chip colour shows only the change in that task's experimental score contribution (teal lower, "
-                       "amber higher, grey unchanged) — not a safety judgement.")
-
         # schedule views
-        html(ui.section("Schedule views"))
         view = st.radio("View", ["Current Schedule", "Proposed Schedule", "Compare Both"], index=1, horizontal=True,
                         key="sched_view", label_visibility="collapsed",
                         help="Current = the original plan. Proposed = the optimised plan. Compare Both shows them one above the other.")
         if view in ("Current Schedule", "Compare Both"):
-            show_chart(viz.gantt_figure(p, base_pl, "CURRENT — original plan"), "gantt_before",
+            show_chart(viz.gantt_figure(p, base_pl, "CURRENT: original plan"), "gantt_before",
                        "Gantt chart of the current (original) plan")
         if view in ("Proposed Schedule", "Compare Both"):
-            show_chart(viz.gantt_figure(p, opt_pl, "PROPOSED — optimised plan (thick outline = moved, dotted = "
-                                                   "original slot)", moved,
+            show_chart(viz.gantt_figure(p, opt_pl, "PROPOSED: optimised plan", moved,
                                         ghosts={tid: p.task(tid).baseline for tid in moved}), "gantt_after",
                        "Gantt chart of the proposed (optimised) plan; moved tasks have a thick outline and a dotted "
                        "outline marks their original slot")
-        st.caption("Fill = workload category (teal Light, blue Moderate, amber Heavy). Task bars are labelled "
-                   "with the assigned crew.")
+
+        if view != "Current Schedule":
+            st.caption("Thick outline = moved. Dotted outline = where the task was.")
 
         # experimental score: a secondary summary
-        html(ui.section("Experimental planning score (secondary summary)"))
+        html(ui.section("Experimental planning score"))
         k = st.columns(3)                                   # key comparison first, solver facts below
         k[0].metric("Original score", f"{cmp.baseline_units:.1f}" if cmp.baseline_units is not None else "invalid")
         k[1].metric("Optimised score", f"{cmp.optimised_units:.1f}",
                     f"{cmp.pct_change:+.1f}%" if cmp.pct_change is not None else "n/a", delta_color="off")
         k[2].metric("Tasks moved", f"{res.moves} of {sum(t.movable for t in p.tasks)}", "movable tasks",
-                    delta_color="off")
-        st.info(cmp.message)
+                    delta_color="off", delta_arrow="off")
+        st.caption(cmp.message)
         if not present:
-            st.caption("An experimental planning score in relative planning-priority units: it has no clinical meaning, "
-                       "is not a verified safety improvement and not a validated heat-risk assessment. A lower value is "
-                       "not 'safer'.")
+            st.caption("It has no clinical meaning, is not a verified safety improvement, and a lower value is not 'safer'.")
 
         ref = r.get("ref")
         if ref:
@@ -1095,7 +947,7 @@ with t_lab:
                 k5 = st.columns(2)
                 k5[0].metric("Moves without / with", f"{r0.moves} / {res.moves}")
                 k5[1].metric("Tasks placed differently", len(diff))
-                st.write("Differences: " + (", ".join(diff) if diff else "none — the challenge did not change "
+                st.write("Differences: " + (", ".join(diff) if diff else "none; the challenge did not change "
                                             "the plan."))
                 st.caption("Both scores are optimal values of the experimental proxy on their own hypothetical "
                            "inputs; a WBGT change alters the inputs, so the two numbers are not a before/after "
@@ -1103,7 +955,14 @@ with t_lab:
             else:
                 st.warning("Without the challenge the same scenario has no feasible schedule: " + r0.headline)
 
-        with st.expander("Original vs proposed: full move details"):
+        with st.expander("Every move in detail"):
+            chips = "".join(ui.move_chip(
+                t.task_id, p.slots[t.baseline].slot_id, p.slots[amap[t.task_id].slot_index].slot_id,
+                workload_weight(t.workload) * (rel[amap[t.task_id].slot_index] - rel[t.baseline]),
+                fixed=not t.movable, locked=t.task_id in locks) for t in p.tasks)
+            html(f"<div>{chips}</div>")
+            st.caption("Chip colour shows only the change in that task's experimental score contribution (teal lower, "
+                       "amber higher, grey unchanged), not a safety judgement.")
             rows = []
             for t in p.tasks:
                 a = amap[t.task_id]
@@ -1130,7 +989,7 @@ with t_lab:
                        "WBGT line")
             st.caption("Each block is one task (height = planning weight). The line is the hypothetical WBGT. The "
                        "optimiser pushes high-weight tasks toward lower relative WBGT slots when the hard "
-                       "constraints allow it — a statement about the proxy score, not about risk.")
+                       "constraints allow it: a statement about the proxy score, not about risk.")
             show_chart(viz.contribution_figure(ex.tasks), "contribution_chart",
                        "Per-task contribution to the experimental score, original versus optimised")
         with v_score:
@@ -1168,6 +1027,89 @@ with t_lab:
                              "constraints": res.n_constraints, "solve_seconds": round(res.solve_seconds, 4),
                              "time_limit_per_pass_s": settings.time_limit_s, "workers": settings.num_workers,
                              "seed": settings.seed, "total_incl_explanations_s": round(r["total"], 3)})
+
+    @guarded("AI Scheduling Lab")
+    def render_lab() -> None:
+        html(ui.page_header("AI Scheduling Lab", "Press one button to get a proposed schedule from your own inputs."))
+        hero_slot = st.container()          # presentation mode: the result highlight goes here, above the controls
+        if problem is None:
+            st.error("**Cannot optimise:** the inputs have validation errors. Fix them in *Task Planner*:")
+            for i in report.errors[:12]:
+                st.write(f"- {i}")
+            footer()
+            return
+        n_run = st.session_state.get("n_runs", 0)
+        r = st.session_state.get("run")
+
+        c1, c2 = st.columns([1.1, 2], vertical_alignment="center")
+        with c1:
+            clicked = st.button("Generate Optimised Schedule", type="primary", key="optimise_btn", width="stretch",
+                                help="Runs the CP-SAT optimiser on the data as currently edited.")
+        with c2:
+            using = ui.esc(f"{sc_name}, {len(problem.tasks)} tasks, {len(problem.crews)} crews, {len(problem.slots)} slots") + \
+                (" (judge challenge active)" if challenge_active else "")
+            if not r:
+                html(ui.line(f"<b>Ready</b> &nbsp; {using}"))
+            elif r["sig"] != sig:
+                html(ui.line(f"<b>Result is stale</b> &nbsp; {using}", "amber"))
+            else:
+                html(ui.line(f"<b>Result is current</b> &nbsp; {using}", "green"))
+
+        results = st.container()           # the answer comes first; the what-if tools stay below it
+        with st.expander("Advanced settings: Judge challenge and scenario testing", expanded=challenge_active):
+            slot_opts = [s_.slot_id for s_ in problem.slots]
+            cA, cB = st.columns(2)
+            with cA:
+                st.markdown("**Change a hypothetical WBGT value**")
+                sl = st.selectbox("Slot", slot_opts, key="ch_slot")
+                cur = next(s_.wbgt_c for s_ in problem.slots if s_.slot_id == sl)
+                if st.session_state.get("ch_slot_prev") != (sl, cur):
+                    st.session_state["ch_value"] = float(cur)
+                    st.session_state["ch_slot_prev"] = (sl, cur)
+                st.number_input("New hypothetical WBGT (°C)", min_value=0.0, max_value=50.0, step=0.1,
+                                format="%.1f", key="ch_value")
+                st.button("Apply WBGT change & re-run optimiser", on_click=ch_apply_wbgt, key="ch_apply_wbgt")
+            with cB:
+                st.markdown("**Lock a task into a slot** (extra hard constraint)")
+                tsel = st.selectbox("Task", [t_.task_id for t_ in problem.tasks], key="ch_task")
+                if st.session_state.get("ch_task_prev") != tsel:
+                    st.session_state["ch_lock_slot"] = problem.slots[problem.task(tsel).baseline].slot_id
+                    st.session_state["ch_task_prev"] = tsel
+                st.selectbox("Lock to slot", slot_opts, key="ch_lock_slot")
+                st.button("Lock task & re-run optimiser", on_click=ch_apply_lock, key="ch_apply_lock")
+            if challenge_active:
+                parts = [f"{k}: WBGT set to {v:.1f} °C" for k, v in ch_wbgt.items()] + \
+                        [f"{k} locked at {v}" for k, v in ch_locks_ids.items()]
+                st.info("Active challenge: " + "; ".join(parts))
+                st.button("Clear challenge & re-run", on_click=ch_clear, key="ch_clear")
+            st.caption("Challenges are applied to the data, then the real CP-SAT optimiser re-solves from scratch. "
+                       "An impossible lock returns INFEASIBLE with the reason; nothing is relaxed.")
+
+        auto = st.session_state.pop("auto_run", False)
+        if clicked or auto:
+            with st.spinner("Solving with OR-Tools CP-SAT…"):
+                t0 = time.perf_counter()
+                bcrews = baseline.crew_map if baseline.valid else None
+                result = optimise(problem, settings, baseline_crews=bcrews, locks=locks or None)
+                expl = explain(problem, baseline, result, settings, locks=locks or None) \
+                    if result.has_schedule else None
+                curve = tradeoff_curve(problem, settings, locks or None, bcrews) if result.has_schedule else []
+                ref = None
+                if challenge_active:                       # same scenario, without the challenge
+                    rep0 = validate_tables(eff0)
+                    if rep0.ok:
+                        b0 = build_baseline(rep0.problem)
+                        r0 = optimise(rep0.problem, settings, baseline_crews=b0.crew_map if b0.valid else None)
+                        ref = dict(problem=rep0.problem, baseline=b0, result=r0)
+                total = time.perf_counter() - t0
+            st.session_state.n_runs = n_run + 1
+            st.session_state.run = dict(
+                sig=sig, problem=problem, baseline=baseline, result=result, expl=expl, curve=curve, ref=ref,
+                scenario=sc_name, desc=sc_desc, total=total, n=n_run + 1, at=datetime.now().strftime("%H:%M:%S"),
+                challenge={"wbgt_overrides_c": ch_wbgt, "locks": ch_locks_ids, "description": ch_desc})
+            st.rerun()
+        with results:
+            render_results(r, hero_slot)
         footer()
 
     render_lab()
@@ -1176,17 +1118,12 @@ with t_lab:
 with t_exp:
     @guarded("Explainability & EHS Review")
     def render_explain() -> None:
-        html(ui.page_header("Explainability & EHS Review", "Every explanation is generated from the schedule just "
-                            "computed. HeatWise produces a planning proposal only."))
+        html(ui.page_header("Explainability & EHS Review", "Open a task to see why it moved. A qualified person must review the plan."))
         html(ui.review_banner())
-        st.caption("There is deliberately no approval button: a qualified EHS professional must review any plan "
-                   "against site measurements and official guidance.")
         r = st.session_state.get("run")
         if not r or r["sig"] != sig:
             html(ui.empty_state("No explanations yet", "Press Generate Optimised Schedule in the AI Scheduling Lab (with the "
                                                        "current inputs) to generate them."))
-            st.info("Press **Generate Optimised Schedule** in the AI Scheduling Lab (with the current inputs) to generate "
-                    "explanations.")
             footer()
             return
         res, base, p, ex = r["result"], r["baseline"], r["problem"], r["expl"]
@@ -1199,20 +1136,8 @@ with t_exp:
             footer()
             return
         html(ui.status_line(res.status, res.headline))
-        st.markdown(f"**Result status:** {res.headline}")
-        n_moved = sum(t.moved for t in ex.tasks)
-        n_fixed = sum(not t.movable for t in ex.tasks)
-        n_locked = sum(t.locked for t in ex.tasks)
-        html(ui.chip(f"{n_moved} moved", "teal") + ui.chip(f"{len(ex.tasks) - n_moved - n_fixed} kept") +
-             ui.chip(f"{n_fixed} fixed", "fixed") + (ui.chip(f"{n_locked} locked by judge", "amber") if n_locked else ""))
-        with st.expander("Advanced settings: score contribution chart"):
-            show_chart(viz.contribution_figure(ex.tasks), "contrib_exp",
-                       "Per-task contribution to the experimental score, original versus optimised")
-
-        html(ui.section("Why each task is where it is"))
-        st.caption("Generated from the schedule just computed: every number below is read from the solver output "
-                   "and the input data, and alternatives are real counterfactual re-solves.")
-        flt = st.radio("Show", ["All tasks", "Moved", "Kept", "Fixed"], horizontal=True, key="ex_filter")
+        flt = st.radio("Show", ["All tasks", "Moved", "Kept", "Fixed"], horizontal=True, key="ex_filter",
+                       label_visibility="collapsed")
         slot_times = {s.slot_id: f"{s.start}–{s.end}" for s in p.slots}
         shown = [t for t in sorted(ex.tasks, key=lambda x: (not x.moved, x.task_id))
                  if flt == "All tasks" or (flt == "Moved" and t.moved) or (flt == "Fixed" and not t.movable)
@@ -1220,9 +1145,9 @@ with t_exp:
         if not shown:
             html(ui.empty_state("No tasks in this view", "Choose another filter."))
         for t in shown:
-            tag = f"MOVED {t.baseline_slot} → {t.assigned_slot}" if t.moved else (
-                "FIXED" if not t.movable else f"kept at {t.assigned_slot}")
-            with st.expander(f"{t.task_id} · {t.task_name} — {tag}"):
+            tag = f"moved {t.baseline_slot} → {t.assigned_slot}" if t.moved else (
+                "fixed" if not t.movable else f"kept at {t.assigned_slot}")
+            with st.expander(f"{t.task_id} · {t.task_name} · {tag}"):
                 html(ui.assignment_card(t, slot_times, include_review=False))
                 st.write(t.reason)
                 if t.alternatives:
@@ -1238,24 +1163,29 @@ with t_exp:
                     st.dataframe(pd.DataFrame([{"Slot": x["slot"], "Excluded because": "; ".join(x["reasons"])}
                                                for x in t.restrictions]), hide_index=True)
                 html(ui.task_review_notice())
-        c = st.columns(2)
-        with c[0]:
-            html(ui.card("Experimental weighting", f"<p>{ui.esc(ex.weighting_note)}</p>", "amber"))
-            html(ui.card("Evidence & assumptions", ui.bullets(ex.assumptions)))
-        with c[1]:
-            html(ui.card("Missing real-world validation", ui.bullets(ex.missing_validations), "red"))
-            html(ui.card("Hard-constraint checks", ui.bullets(
-                [f"{'PASS' if c_.passed else 'FAIL'} — {c_.code}: {c_.name}" for c_ in res.report.checks]),
-                "teal"))
-        with st.expander(f"All explicit restrictions in this data ({len(ex.denied_rules)} denied task/slot pairs)"):
-            st.dataframe(pd.DataFrame(ex.denied_rules, columns=["task_id", "slot_id", "reason"]), hide_index=True)
         html(ui.section("Export"))
         e = st.columns(3)
-        e[0].download_button("Schedule (CSV)", schedule_csv(p, base, res), "heatwise_schedule.csv", "text/csv")
-        e[1].download_button("Explanations (CSV)", explanations_csv(ex), "heatwise_explanations.csv", "text/csv")
+        e[0].download_button("Schedule (CSV)", schedule_csv(p, base, res), "heatwise_schedule.csv", "text/csv", width="stretch")
+        e[1].download_button("Explanations (CSV)", explanations_csv(ex), "heatwise_explanations.csv", "text/csv", width="stretch")
         e[2].download_button("Full result (JSON)",
                              result_json(p, base, res, ex, r.get("curve"), r.get("challenge")),
                              "heatwise_result.json", "application/json")
+        html(ui.section("More detail"))
+        with st.expander("Assumptions, missing validation and rule checks"):
+            c = st.columns(2)
+            with c[0]:
+                html(ui.card("Experimental weighting", f"<p>{ui.esc(ex.weighting_note)}</p>", "amber"))
+                html(ui.card("Evidence & assumptions", ui.bullets(ex.assumptions)))
+            with c[1]:
+                html(ui.card("Missing real-world validation", ui.bullets(ex.missing_validations), "red"))
+                html(ui.card("Hard-constraint checks", ui.bullets(
+                    [f"{'PASS' if c_.passed else 'FAIL'}: {c_.code}: {c_.name}" for c_ in res.report.checks]),
+                    "teal"))
+        with st.expander(f"All explicit restrictions in this data ({len(ex.denied_rules)} denied task/slot pairs)"):
+            st.dataframe(pd.DataFrame(ex.denied_rules, columns=["task_id", "slot_id", "reason"]), hide_index=True)
+        with st.expander("Advanced settings: score contribution chart"):
+            show_chart(viz.contribution_figure(ex.tasks), "contrib_exp",
+                       "Per-task contribution to the experimental score, original versus optimised")
         footer()
 
     render_explain()

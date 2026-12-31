@@ -12,7 +12,7 @@ from .schemas import Problem
 # the white chart surface; DARK is the dark ink used on bright fills (workload bars keep dark labels).
 INK = NAVY = "#102A43"
 DARK = "#0B1B2B"
-SURFACE, GRID = "#FFFFFF", "#D6DEE8"
+SURFACE, GRID = "#FFFFFF", "#E3E8EE"
 TEAL, ORANGE, BLUE = "#0E9488", "#F59E32", "#6AA9FF"          # industrial teal, safety amber, muted blue (bar fills)
 TEAL_DARK = "#0B7A70"                                          # teal with white-text contrast >= 4.5
 GREY, LIGHT = "#8CA0B5", GRID                                  # LIGHT is the grid colour in this theme

@@ -2,6 +2,21 @@
 
 All notable changes to this project are listed here.
 
+## 1.2.0 (2026-12-31)
+
+### Changed
+- Much simpler interface: one white page, one accent colour and far fewer boxes, captions and repeated messages.
+- The settings sidebar starts closed; dataset reset, data source, solver settings and presentation mode are inside it.
+- Overview: two clear buttons, the five steps, four figures, the scenario choice and one chart. The original plan and
+  the data source details open on request.
+- Task Planner: the tables come first, with small forms for adding and removing tasks and crews.
+- WBGT Input: the table and its chart sit side by side.
+- AI Scheduling Lab: one button, one status line, then the proposed schedule. What-if tools and solver detail stay
+  closed until needed.
+- Browser verification runs its independent parts at the same time and waits for the page instead of fixed pauses.
+
+The optimiser, scoring, validation rules, data and safety notices are unchanged.
+
 ## 1.1.0 (2026-12-31)
 
 ### Changed

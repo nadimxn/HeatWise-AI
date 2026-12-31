@@ -1,10 +1,13 @@
 [theme]
 base = "light"
 primaryColor = "#0E9488"
-backgroundColor = "#F6F8FB"
+backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#102A43"
 font = "sans-serif"
+borderColor = "#E3E8EE"
+showWidgetBorder = true
+baseRadius = "10px"
 
 [server]
 headless = true
