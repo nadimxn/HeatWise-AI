@@ -61,7 +61,7 @@ def text_lines(text: str, font: str, size: float, bold: bool, width_in: float) -
     return n
 
 
-# ------------------------------------------------------------------------------------------ shapes
+# shapes
 def no_shadow(shape):
     sp = shape._element.spPr
     for e in sp.findall(f"{{{NS_A}}}effectLst"):
@@ -221,7 +221,7 @@ def notes(slide, text):
     slide.notes_slide.notes_text_frame.text = text
 
 
-# ---------------------------------------------------------------------------- transitions + animations
+# transitions + animations
 def add_transition(slide, kind="fade", speed="med"):
     """Real slide transition. kind: fade (smooth fade) | push | wipe."""
     el = {"fade": "<p:fade/>", "push": '<p:push dir="l"/>', "wipe": '<p:wipe dir="r"/>'}[kind]

@@ -71,7 +71,7 @@ class Diagram:
         self.text(40, 98, subtitle, 21, MUTED)
         self.text(40, 1058, FOOT, 17, MUTED)
 
-    # ---- primitives
+    # primitives
     def text(self, x, y, s, size, fill=TEXT, bold=False, anchor="start", rotate=None):
         t = f' transform="rotate({rotate} {x} {y})"' if rotate else ""
         self.parts.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" '
@@ -132,7 +132,7 @@ class Diagram:
         self.parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}"/>')
         self.text(cx, cy + 8, str(label), 24, fg, True, "middle")
 
-    # ---- output
+    # output
     def svg(self) -> str:
         for i, a in enumerate(self.boxes):
             for b in self.boxes[i + 1:]:

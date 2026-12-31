@@ -56,7 +56,7 @@ BLANK = prs.slide_layouts[6]
 _page = [0]
 
 
-# ------------------------------------------------------------------ helpers
+# helpers
 def shape(slide, x, y, w, h, fill=None, line=None, kind=MSO_SHAPE.RECTANGLE, lw=1.0):
     s = slide.shapes.add_shape(kind, Inches(x), Inches(y), Inches(w), Inches(h))
     if fill is None:
@@ -143,7 +143,7 @@ def notes(time, role, body, avoid):
 PRESENTER = "Moe Thuzar Win"
 NO_CLAIMS = "'safe', 'approved', 'compliant', 'reduces risk', 'predicts heat illness'. Results are synthetic proxy values."
 
-# ---------------------------------------------------------------- 1. title
+# 1. title
 s = prs.slides.add_slide(BLANK)
 _page[0] += 1
 bg = s.background.fill
@@ -168,7 +168,7 @@ s.notes_slide.notes_text_frame.text = notes(
     "simulation and planning-research demonstrator running on synthetic data, and a qualified human must review any plan.",
     NO_CLAIMS)
 
-# ---------------------------------------------------------------- 2. problem + user
+# 2. problem + user
 s = base("Planners schedule outdoor work without seeing the heat — and can't explain their moves",
          notes("0:45", PRESENTER,
                "Problem: crews, skills, deadlines and site rules drive the plan; the heat profile of the day is a separate concern. "
@@ -193,7 +193,7 @@ text(s, 0.65, 5.7, 12.0, 1.1,
         "verified against the official PDFs, their recommendations were not read here — the team reviews them before citing.", False)]],
      15, False, INK)
 
-# ---------------------------------------------------------------- 3. solution
+# 3. solution
 s = base("HeatWise re-plans under hard constraints — and shows why each task moved",
          notes("0:45", PRESENTER,
                "Three ideas: optimise, verify, explain. The optimiser is Google OR-Tools CP-SAT. A separate pure-Python validator re-checks every "
@@ -211,7 +211,7 @@ text(s, 5.3, 5.8, 7.6, 1.1, ["Real capture of the running app: optimised plan, o
                              "Thick outline = moved task · dotted outline = original slot · fill = workload category."],
      13, False, MUTED)
 
-# ---------------------------------------------------------------- 4. how it works
+# 4. how it works
 s = base("How it works: two-pass CP-SAT, checked by an independent validator",
          notes("0:55", PRESENTER,
                "Data in four CSV tables, validated with every error reported. Pass 1 minimises the experimental score; if proven optimal, pass 2 "
@@ -235,7 +235,7 @@ text(s, 0.5, 6.1, 12.3, 0.8,
      [[("The AI is constraint-based optimisation (Google OR-Tools CP-SAT) — ", True), ("not machine learning, not an LLM; no runtime internet or paid API. "
        f"Python {ENV['python']} · OR-Tools {ENV['ortools']} · Streamlit {ENV['streamlit']}.", False)]], 15, False, INK)
 
-# ---------------------------------------------------------------- 5. live demo
+# 5. live demo
 s = base("Live demo: Choose scenario → Review tasks → Optimise → Compare → Explain",
          notes("3:00 (live)", PRESENTER + " + demo driver [FILL IN]",
                "Follow the journey strip at the top of the app: 1 choose a scenario; 2 review tasks (inputs valid); 3 press Optimise Schedule — a real "
@@ -256,7 +256,7 @@ for i, (n, head, sub) in enumerate(steps):
     text(s, 8.7, y0 + 0.3, 4.3, 0.4, sub, 13, False, MUTED, space=0)
 picture(s, ASSETS / "deck_presentation_hero.png", 8.05, 5.75, 4.9, 1.2)
 
-# ---------------------------------------------------------------- 6. results
+# 6. results
 s = base(f"Results on synthetic data: {f1(SC['baseline_score_units'])} → {f1(SC['optimised_score_units'])} — and what moving fewer tasks costs",
          notes("1:00", PRESENTER,
                f"All numbers come from the optimiser. Showcase day: {f1(SC['baseline_score_units'])} to {f1(SC['optimised_score_units'])} "
@@ -317,7 +317,7 @@ text(s, 0.65, 6.17, 12.0, 0.75,
      [[("Synthetic results only: ", True), ("values of an experimental planning proxy on hypothetical inputs. A lower score is not ‘safer’ and these are not real "
        "occupational safety or health outcomes.", False)]], 14, False, INK, MSO_ANCHOR.MIDDLE if False else MSO_ANCHOR.TOP)
 
-# ---------------------------------------------------------------- 7. explanations
+# 7. explanations
 s = base("Every move is explained from the computed schedule",
          notes("0:45", PRESENTER,
                "Open one task, for example T04, the pallet-loading task. The card shows the original and proposed slot with their hypothetical WBGT, "
@@ -340,7 +340,7 @@ text(s, 6.8, 4.85, 6.0, 1.5, [[("• ", True), (b, False)] for b in bul[3:]], 17
 shape(s, 0.5, 6.42, 12.3, 0.5, TEAL_TINT, TEAL)
 text(s, 0.6, 6.44, 12.1, 0.45, "Generated from the schedule just computed; change an input and every sentence changes with it.", 15, False, INK)
 
-# ---------------------------------------------------------------- 8. judge challenge
+# 8. judge challenge
 s = base("Change an input — the real optimiser recomputes, or says it cannot",
          notes("0:30", PRESENTER,
                f"Judge challenge: set one slot's hypothetical WBGT (here S4 to 35.0) and the optimiser re-solves from scratch: "
@@ -361,7 +361,7 @@ card(s, 8.0, 1.5, 4.9, 4.9, "What this shows",
       "• Nothing is relaxed silently; no schedule is shown for an infeasible problem.",
       "• Results are hidden as stale as soon as inputs change."], TEAL, 16)
 
-# ---------------------------------------------------------------- 9. responsible AI
+# 9. responsible AI
 s = base("Responsible by design: synthetic data, human review, honest limits",
          notes("0:55", PRESENTER,
                "Data: synthetic and seeded (2026), fictitious crew IDs, no personal or biometric data. Human review: a persistent banner and a "
@@ -379,7 +379,7 @@ card(s, 6.8, 4.2, 6.0, 2.7, "AI use & sources declared",
      ["Claude Code (built the repository) and ChatGPT/OpenAI (ideation, planning, review) declared; Google OR-Tools and all libraries listed. DOSH 2016 and NIOSH 2016-106: identity verified; recommendations not implemented."],
      TEAL, 17)
 
-# ---------------------------------------------------------------- 10. feasibility
+# 10. feasibility
 s = base("Feasible today at RM0 — and clear about what must be validated next",
          notes("0:40", PRESENTER,
                f"Built and tested: runs on a laptop, open-source libraries only, four editable CSV inputs, {N_TESTS} automated tests and {UI_CHECKS} real-browser "
@@ -401,7 +401,7 @@ card(s, 6.8, 1.45, 6.0, 4.6, "FUTURE WORK (not built)",
 shape(s, 0.5, 6.2, 12.3, 0.7, AMBER_TINT, AMBER)
 text(s, 0.65, 6.23, 12.0, 0.65, "No real-world validation has been done: no pilot, no site WBGT data, no EHS review.", 15, True, INK)
 
-# ---------------------------------------------------------------- 11. conclusion
+# 11. conclusion
 s = base("Conclusion: a working, explainable, independently verified planning demonstrator",
          notes("0:30", PRESENTER,
                "Close with the one-line promise: change an input, press a button, get a recomputed plan — or an honest explanation of why none exists. "
@@ -416,7 +416,7 @@ card(s, 0.5, 3.55, 12.3, 2.3, "Take-aways",
 text(s, 0.5, 6.05, 12.3, 0.9, ["Questions?    Team Unicorn (BCS & BDS): S M NADIM MAHMUD (leader), Moe Thuzar Win, Hnin Shwe Yee Htun",
                                 "Presenter: Moe Thuzar Win   ·   Date: 29-10-2026"], 16, True, NAVY)
 
-# ---------------------------------------------------------------- appendix: technical diagrams (not part of the 10-minute pitch)
+# appendix: technical diagrams (not part of the 10-minute pitch)
 DIAG = OUT / "diagrams"
 APPENDIX = [
     ("Appendix A1 — System architecture: what actually runs", "02_system_architecture.png",

@@ -61,7 +61,7 @@ def render_pdf(html_doc: str, out_path: Path, footer: str = f"{LABEL}  ·  {DISC
     return len(pypdf.PdfReader(str(out_path)).pages)
 
 
-# ----------------------------------------------------------------- dependency inventory
+# dependency inventory
 def _names_from(req_file: Path) -> list:
     names = []
     for ln in req_file.read_text(encoding="utf-8").splitlines():

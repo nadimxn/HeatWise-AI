@@ -263,7 +263,7 @@ def assignment_card(t, slot_times: dict, include_review: bool = True) -> str:
             f"<div>{''.join(flags)}{cons}</div>" + (task_review_notice() if include_review else ""))
 
 
-# ----------------------------------------------------------------- accessibility helpers
+# accessibility helpers
 def _lin(c: float) -> float:
     c /= 255.0
     return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4

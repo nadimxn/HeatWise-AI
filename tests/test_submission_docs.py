@@ -29,7 +29,7 @@ def deck_text() -> list:
     return out
 
 
-# ------------------------------------------------------------------ AI declaration
+# AI declaration
 def test_declaration_lists_claude_code_and_chatgpt_with_accurate_scope():
     d = text(D / "declaration_form.md")
     assert "Claude Code (Anthropic)" in d and "ChatGPT (OpenAI)" in d
@@ -48,7 +48,7 @@ def test_readme_authorship_matches_declaration():
     assert "ChatGPT (OpenAI)" in r and "did not create or execute" in r and "Claude Code (Claude Sonnet 5.5) created and executed" in r
 
 
-# ----------------------------------------------------------------------- Git status
+# Git status
 def test_checklist_reports_existing_git_repository_and_does_not_ask_for_git_init():
     c = text(D / "submission_checklist.md")
     assert "Git repository already exists" in c and "Do not run `git init` again" in c
@@ -59,7 +59,7 @@ def test_checklist_reports_existing_git_repository_and_does_not_ask_for_git_init
         assert (ROOT / ".git").is_dir()
 
 
-# ------------------------------------------------------------ reference verification
+# reference verification
 def test_references_record_what_was_and_was_not_verified():
     r = text(D / "references.md")
     assert r.count("UNVERIFIED — CHECK BEFORE SUBMISSION") >= 4        # preserved wherever confirmation stops
@@ -72,7 +72,7 @@ def test_references_record_what_was_and_was_not_verified():
     assert "Downloaded once into a scratch folder outside the project" in " ".join(r.split())
 
 
-# ----------------------------------------------------------------- placeholders kept
+# placeholders kept
 def test_team_details_are_filled_in_and_signatures_and_team_only_facts_stay_placeholders():
     team = ("Team Unicorn", "S M NADIM MAHMUD", "Moe Thuzar Win", "Hnin Shwe Yee Htun", "29-10-2026")
     for path in (ROOT / "README.md", D / "declaration_form.md", D / "project_summary.md"):
@@ -90,7 +90,7 @@ def test_team_details_are_filled_in_and_signatures_and_team_only_facts_stay_plac
     assert "Team Unicorn" in slide1 and "Moe Thuzar Win" in slide1 and "29-10-2026" in slide1
 
 
-# ------------------------------------- synthetic results vs real occupational outcomes
+# synthetic results vs real occupational outcomes
 def test_every_results_document_separates_synthetic_results_from_real_outcomes():
     docs = {"README": text(ROOT / "README.md"), "project_summary": text(D / "project_summary.md"),
             "declaration": text(D / "declaration_form.md"), "demo_script": text(D / "demo_script.md"),

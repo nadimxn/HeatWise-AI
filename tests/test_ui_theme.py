@@ -19,7 +19,7 @@ CSS = (ROOT / "assets" / "heatwise.css").read_text(encoding="utf-8")
 PRESENT_CSS = (ROOT / "assets" / "presentation.css").read_text(encoding="utf-8")
 
 
-# ----------------------------------------------------------------- stylesheet hygiene
+# stylesheet hygiene
 def test_css_files_exist_and_load():
     assert "--bg: #F6F8FB" in CSS and "--teal: #0E9488" in CSS and "--surface: #FFFFFF" in CSS and "--bg-side: #102A43" in CSS
     assert ui.load_css(False) == CSS and ui.load_css(True).endswith(PRESENT_CSS)
@@ -44,7 +44,7 @@ def test_no_external_requests_in_app_sources():
         assert "http://" not in src and "https://" not in src
 
 
-# ------------------------------------------------------------------------ contrast
+# contrast
 @pytest.mark.parametrize("fg,bg", [("text", "bg"), ("text", "surface"), ("text", "surface_2"), ("muted", "surface"),
                                    ("muted", "bg"), ("side_text", "bg_side"), ("side_muted", "bg_side"),
                                    ("teal_700", "surface"), ("amber_700", "surface"), ("amber_700", "bg"),
@@ -87,7 +87,7 @@ def test_figures_use_light_surface_with_navy_text():
     assert fig.layout.font.color == viz.INK
 
 
-# --------------------------------------------------------------- component safety
+# component safety
 def test_dynamic_strings_are_html_escaped():
     evil = "<script>alert(1)</script>&\"'"
     for out in (ui.kpi_card(evil, evil, evil), ui.chip(evil), ui.page_header(evil, evil), ui.empty_state(evil, evil),
@@ -121,7 +121,7 @@ def test_ui_text_makes_no_safety_or_approval_claims():
         assert forbidden_claims(ui.status_meaning(s)) == []
 
 
-# ---------------------------------------------------------------- status semantics
+# status semantics
 def test_each_solver_status_has_distinct_label_and_unknown_is_not_infeasible():
     labels = {s: ui.STATUS_STYLE[s][1] for s in ("OPTIMAL", "FEASIBLE", "INFEASIBLE", "UNKNOWN")}
     classes = {s: ui.STATUS_STYLE[s][0] for s in labels}
@@ -158,7 +158,7 @@ def test_infeasible_status_renders_as_error_with_infeasible_badge():
     assert "hw-badge infeasible" in html and "hw-badge unknown" not in html
 
 
-# ------------------------------------------------------------- presentation mode
+# presentation mode
 def metrics(at):
     return {m.label: m.value for m in at.metric}
 

@@ -107,7 +107,7 @@ def validate_tables(tables: dict) -> ValidationReport:
     def warn(t, row, col, msg):
         issues.append(Issue("warning", t, row, col, msg))
 
-    # ------------------------------------------------------------- heat_slots
+    # heat_slots
     slots = []
     seen = {}
     prev_end = None
@@ -176,7 +176,7 @@ def validate_tables(tables: dict) -> ValidationReport:
                  "data_origin contains non-'synthetic' labels. The UI still labels data as hypothetical; "
                  "confirm provenance and consent yourself.")
 
-    # ----------------------------------------------------------------- crews
+    # crews
     crews = []
     cseen = {}
     df = tables["crews"]
@@ -212,7 +212,7 @@ def validate_tables(tables: dict) -> ValidationReport:
         if mt is not None and mt >= 0 and not bad:
             crews.append(Crew(cid, skills, frozenset(avail), mt))
 
-    # ----------------------------------------------------------------- tasks
+    # tasks
     tasks = []
     tseen = {}
     df = tables["tasks"]
@@ -269,7 +269,7 @@ def validate_tables(tables: dict) -> ValidationReport:
             tasks.append(Task(tid, r["task_name"], wl, r["required_skill"], idx["earliest_slot"],
                               idx["deadline_slot"], idx["baseline_slot"], mv, dur))
 
-    # ------------------------------------------------------ assignment_rules
+    # assignment_rules
     rules = {}
     rseen = {}
     task_ids = set(tseen)

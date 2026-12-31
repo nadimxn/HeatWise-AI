@@ -83,7 +83,7 @@ present = bool(st.session_state.get("present", False))
 st.markdown(f"<style>{ui.load_css(present)}</style>", unsafe_allow_html=True)
 
 
-# ---------------------------------------------------------------- helpers
+# helpers
 def html(markup: str) -> None:
     st.markdown(markup, unsafe_allow_html=True)
 
@@ -239,7 +239,7 @@ def show_status(res) -> None:
         st.error(res.headline)
 
 
-# ------------------------------------------------- guided editing helpers (tasks, crews, WBGT)
+# guided editing helpers (tasks, crews, WBGT)
 # Every guided action starts from the latest editor output (st.session_state.working), applies ONE explicit change, and writes
 # the result back as the new base table. Nothing is changed silently and the optimiser input is exactly what the tables show.
 NEW_CREW = "(new crew)"
@@ -384,7 +384,7 @@ def show_form_msgs() -> None:
         (st.success if kind == "success" else st.error)(text)
 
 
-# ------------------------------------------------------------ session state
+# session state
 if "base" not in st.session_state:
     st.session_state.ver = 0
     st.session_state.up_ver = 0
@@ -392,7 +392,7 @@ if "base" not in st.session_state:
 if "working" not in st.session_state:
     st.session_state.working = {k: v.copy() for k, v in st.session_state.base.items()}
 
-# ------------------------------------------------------------------ shell
+# shell
 html(ui.shell_header())
 journey_box = st.container()             # filled once the inputs and the latest run have been evaluated
 
@@ -463,7 +463,7 @@ def render_editors() -> None:
     for name in st.session_state.load_issues:
         st.error(str(name))
 
-    # ---------------------------------------------------------------- step 1: tasks
+    # step 1: tasks
     html(ui.section("Step 1 · Tasks"))
     st.caption("One row per task. Choose from the lists; the checks run as you type. Tasks last exactly one slot in this "
                "version, and Movable = false pins a task to its original slot.")
@@ -509,7 +509,7 @@ def render_editors() -> None:
         st.selectbox("Task to remove", ids or [""], key="rm_task")
         st.button("Remove task and its rules", on_click=remove_task_cb, key="rm_task_btn", disabled=not ids)
 
-    # ------------------------------------------------------------- step 2: crews and availability
+    # step 2: crews and availability
     html(ui.section("Step 2 · Crews and availability"))
     st.caption("Fictitious crews. A task can only go to a crew whose skills include the task's skill and who is available "
                "in that slot. Skills and slots are semicolon-separated in the table; the guided form below uses lists.")
@@ -542,7 +542,7 @@ def render_editors() -> None:
         st.selectbox("Crew to remove", list(working["crews"]["crew_id"]) or [""], key="rm_crew")
         st.button("Remove crew", on_click=remove_crew_cb, key="rm_crew_btn", disabled=not len(working["crews"]))
 
-    # ---------------------------------------------------------------- advanced (kept, collapsed)
+    # advanced (kept, collapsed)
     with st.expander("Advanced settings: allow / deny rules, CSV upload and reset"):
         st.markdown(f"**Dataset source:** {st.session_state.source}")
         st.caption("Uploaded data must be synthetic, public or anonymised, with no personal, student, patient "
@@ -621,7 +621,7 @@ for _t in ("tasks", "crews", "assignment_rules"):
     if _t not in working:
         working[_t] = st.session_state.working[_t].copy()
 
-# --------------------------------------------------- scenario + validation
+# scenario + validation
 sc_name = st.session_state.get("sc_name", SCENARIOS[0])
 slot_ids = list(working["heat_slots"]["slot_id"]) if "heat_slots" in working else []
 crew_ids = list(working["crews"]["crew_id"]) if "crews" in working else []
@@ -1022,7 +1022,7 @@ with t_lab:
         amap = {a.task_id: a for a in res.assignments}
         rel = relative_tenths(p.slots)
 
-        # ---- the proposed schedule comes first, in plain terms
+        # the proposed schedule comes first, in plain terms
         html(ui.section("Proposed schedule"))
         rows = []
         for t in p.tasks:
@@ -1049,7 +1049,7 @@ with t_lab:
             st.caption("Chip colour shows only the change in that task's experimental score contribution (teal lower, "
                        "amber higher, grey unchanged) — not a safety judgement.")
 
-        # ---- schedule views
+        # schedule views
         html(ui.section("Schedule views"))
         view = st.radio("View", ["Current Schedule", "Proposed Schedule", "Compare Both"], index=1, horizontal=True,
                         key="sched_view", label_visibility="collapsed",
@@ -1066,7 +1066,7 @@ with t_lab:
         st.caption("Fill = workload category (teal Light, blue Moderate, amber Heavy). Task bars are labelled "
                    "with the assigned crew.")
 
-        # ---- experimental score: a secondary summary
+        # experimental score: a secondary summary
         html(ui.section("Experimental planning score (secondary summary)"))
         k = st.columns(3)                                   # key comparison first, solver facts below
         k[0].metric("Original score", f"{cmp.baseline_units:.1f}" if cmp.baseline_units is not None else "invalid")

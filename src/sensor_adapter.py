@@ -82,7 +82,7 @@ class NoDeviceAdapter(SensorAdapter):
         return []
 
 
-# ------------------------------------------------------------------------------------------ panel model
+# panel model
 def describe_source(selected: str, adapter: Optional[SensorAdapter] = None) -> dict:
     """Everything the settings panel shows, derived only from the adapter's own report (no invented values)."""
     adapter = adapter or NoDeviceAdapter()
@@ -111,7 +111,7 @@ def describe_source(selected: str, adapter: Optional[SensorAdapter] = None) -> d
     }
 
 
-# ------------------------------------------------------------------------------- proposals (never silent)
+# proposals (never silent)
 @dataclass(frozen=True)
 class ProposedUpdate:
     slot_id: str

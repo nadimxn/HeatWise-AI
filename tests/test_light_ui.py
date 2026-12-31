@@ -41,7 +41,7 @@ def optimise(at):
     return at.session_state["run"]["result"]
 
 
-# ------------------------------------------------------------------------ workflow + one-click pipeline
+# workflow + one-click pipeline
 def test_five_tabs_and_the_five_step_workflow():
     at = fresh()
     assert not at.exception
@@ -96,7 +96,7 @@ def test_exports_are_easy_to_find_after_a_run():
     assert labels == ["Schedule (CSV)", "Explanations (CSV)", "Full result (JSON)"]
 
 
-# --------------------------------------------------------------------------- optional IoT panel
+# optional IoT panel
 def test_default_source_is_manual_and_the_panel_says_no_device_is_connected():
     at = fresh()
     assert at.radio(key="data_source").value == sa.MANUAL
@@ -129,7 +129,7 @@ def test_selecting_the_iot_option_does_not_change_inputs_or_results():
     assert metrics(at)["Original score"] == "94.9" and metrics(at)["Optimised score"] == "38.7"
 
 
-# -------------------------------------------------------------------------------- WBGT input
+# WBGT input
 def test_merge_keeps_unchanged_values_and_labels_user_entered_values():
     base = pd.DataFrame({"slot_id": ["S1", "S2"], "start_time": ["09:00", "10:00"], "end_time": ["10:00", "11:00"],
                          "wbgt_c": ["25.80", "27.2"], "data_origin": ["synthetic", "synthetic"]})
@@ -213,7 +213,7 @@ def test_editing_inputs_marks_an_earlier_result_stale():
     assert "Enter tasks" in html_of(at)
 
 
-# ----------------------------------------------------------------------- guided task editing
+# guided task editing
 def test_adding_a_task_with_the_guided_form_reaches_the_optimiser():
     at = fresh()
     at.text_input(key="nt_name").input("Crane cable check")
@@ -263,7 +263,7 @@ def test_removing_a_task_removes_its_rules_and_the_optimiser_sees_nine_tasks():
     assert res.has_schedule and len(res.assignments) == 9 and res.report.valid
 
 
-# ----------------------------------------------------------------------- guided crew editing
+# guided crew editing
 def test_crew_availability_edit_reaches_the_optimiser_infeasible_case_is_reported_not_hidden():
     at = fresh()
     at.selectbox(key="cr_pick").select("CREW-B").run()
@@ -324,7 +324,7 @@ def test_crew_form_requires_skills_and_slots_and_a_unique_id():
     assert at.session_state["base"]["crews"].equals(before)
 
 
-# ---------------------------------------------------------------------- preserved features
+# preserved features
 def test_judge_challenge_still_lives_in_an_advanced_section_and_still_recomputes():
     at = fresh()
     assert any("Judge challenge" in e.label for e in at.expander)

@@ -59,7 +59,7 @@ def random_problem(seed):
     return make_problem(wbgt, tasks, crews)
 
 
-# ------------------------------------------------------------------ WBGT override
+# WBGT override
 def test_wbgt_override_changes_table_and_objective():
     t = showcase_tables()
     t2, desc = apply_wbgt_overrides(t, {"S4": 35.0})
@@ -86,7 +86,7 @@ def test_wbgt_challenge_matches_exhaustive_search_on_fixture():
         assert optimise(p2).cost_tenths == brute(p2)[0]
 
 
-# ------------------------------------------------------------------------- locks
+# locks
 def test_lock_is_honoured_and_validator_checks_it():
     p, b = showcase()
     r = optimise(p, baseline_crews=b.crew_map, locks={"T04": 4})
@@ -149,7 +149,7 @@ def test_rerun_with_changed_challenge_recomputes():
     assert r1.cost_tenths != r2.cost_tenths
 
 
-# ---------------------------------------------------------------- trade-off curve
+# trade-off curve
 def test_tradeoff_curve_is_monotone_ends_at_optimum_and_k0_is_baseline():
     p, b = showcase()
     c = tradeoff_curve(p, baseline_crews=b.crew_map)
@@ -192,7 +192,7 @@ def test_tradeoff_with_locks_respects_locks():
     assert c and c[-1]["cost_tenths"] == r.cost_tenths
 
 
-# --------------------------------------------- explanations come from the computed schedule
+# explanations come from the computed schedule
 def test_explanation_fields_match_problem_and_schedule():
     p, b = showcase()
     r = optimise(p, baseline_crews=b.crew_map)

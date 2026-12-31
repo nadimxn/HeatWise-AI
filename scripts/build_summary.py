@@ -121,7 +121,7 @@ def data_uri() -> str:
     return "data:image/png;base64," + base64.b64encode(WORKFLOW_PNG.read_bytes()).decode()
 
 
-# ------------------------------------------------------------------------------- markdown
+# markdown
 def md() -> str:
     L = ["# HeatWise AI — Project Summary", "", f"**{TAGLINE}**", "",
          "**MMC Upstart 2026 Catalyst · AI with Purpose · Focus area 04: Industry 4.0 and Future of Work**", ""]
@@ -139,7 +139,7 @@ def md() -> str:
     return "\n".join(L)
 
 
-# ---------------------------------------------------------------------------------- html
+# html
 def html_doc(fs: float, img_w: int) -> str:
     def lis(items):
         return "<ul>" + "".join(f"<li>{inline(t)}</li>" for t in items) + "</ul>"

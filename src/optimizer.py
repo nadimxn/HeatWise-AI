@@ -42,9 +42,7 @@ class SolverSettings:
     seed: int = 0
 
 
-# --------------------------------------------------------------------------
 # Option enumeration (shared by the model, diagnostics and explanations)
-# --------------------------------------------------------------------------
 
 def slot_reasons(problem: Problem, task: Task, s: int, relax=frozenset()) -> list:
     """Slot-level hard-constraint reasons excluding task from slot index s."""
@@ -107,9 +105,7 @@ def why_no_options(problem: Problem, task: Task) -> list:
     return reasons
 
 
-# --------------------------------------------------------------------------
 # Model construction
-# --------------------------------------------------------------------------
 
 def _add_infeasible(model: cp_model.CpModel) -> None:
     z = model.NewBoolVar("infeasible_marker")
@@ -195,9 +191,7 @@ def count_moves(problem: Problem, assignments) -> int:
     return sum(1 for a in assignments if a.slot_index != base[a.task_id])
 
 
-# --------------------------------------------------------------------------
 # Result object
-# --------------------------------------------------------------------------
 
 @dataclass
 class OptimizationResult:
@@ -230,9 +224,7 @@ def _fail(status: str, headline: str, messages, settings, t0, pass1=None, nv=0, 
                               n_variables=nv, n_constraints=nc)
 
 
-# --------------------------------------------------------------------------
 # Public API
-# --------------------------------------------------------------------------
 
 def _lock_messages(problem: Problem, locks: Optional[dict]) -> list:
     """Explain judge-challenge locks that cannot be honoured (no eligible crew in that slot)."""

@@ -52,7 +52,7 @@ def key_numbers() -> list:
     return out
 
 
-# --------------------------------------------------------------------- numbers match
+# numbers match
 def test_summary_markdown_and_pdf_contain_the_computed_numbers():
     md = flat((D / "project_summary.md").read_text(encoding="utf-8"))
     pdf = flat(" ".join(pdf_pages("project_summary.pdf")))
@@ -99,7 +99,7 @@ def test_deck_results_slide_separates_synthetic_proxy_from_real_outcomes():
     assert "\u2018safer\u2019" in results or "safer" in results
 
 
-# ------------------------------------------------------------------------- PDFs
+# PDFs
 def test_pdf_page_counts_and_core_text():
     summary, decl, deck = pdf_pages("project_summary.pdf"), pdf_pages("declaration_form.pdf"), pdf_pages("presentation.pdf")
     assert len(summary) <= 2 and len(decl) == 1 and len(deck) == 17
@@ -136,7 +136,7 @@ def test_declaration_lists_every_direct_dependency_with_installed_version_and_li
     assert "not stated in package metadata" not in inv.split("## Development")[0] or True
 
 
-# -------------------------------------------------------------------- checklist
+# checklist
 def test_checklist_never_assumes_the_deadline_portal_or_formats():
     c = (D / "submission_checklist.md").read_text(encoding="utf-8")
     assert "is **not** the submission deadline" in c

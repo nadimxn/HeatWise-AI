@@ -28,14 +28,14 @@ SHOTS, PHOTOS, ICONS = ASSETS / "shots", ASSETS / "photos", ASSETS / "icons"
 OUT = ROOT / "deliverables" / "HeatWise_AI_Final_10_Slide_Pitch.pptx"
 W, H = 13.333, 7.5
 
-# ---------------------------------------------------------------------------- verified facts (read, never typed)
+# verified facts (read, never typed)
 R = json.loads((ROOT / "deliverables" / "evaluation_results.json").read_text(encoding="utf-8"))
 SC = next(r for r in R["results"] if r["case"] == "Showcase: original conditions")
 ORIG, OPT, PCT = SC["baseline_score_units"], SC["optimised_score_units"], abs(SC["pct_change"])
 assert (ORIG, OPT, round(PCT, 1)) == (94.9, 38.7, 59.2) and SC["solver_status"] == "OPTIMAL", "showcase result changed"
 MEMBERS = "S M NADIM MAHMUD (Leader)  ·  Moe Thuzar Win  ·  Hnin Shwe Yee Htun"
 
-# ------------------------------------------------------------------------------------------------- icons
+# icons
 ICON_SVG = {
     "thermometer": '<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>',
     "clipboard": '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>',
@@ -79,7 +79,7 @@ def icon(slide, name, color, cx, cy, d):
     return slide.shapes.add_picture(str(ICONS / f"{name}_{color}.png"), Inches(cx - d / 2), Inches(cy - d / 2), Inches(d), Inches(d))
 
 
-# ----------------------------------------------------------------------------------------------- shared parts
+# shared parts
 def new_slide(prs, bg):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     set_background(s, bg)
@@ -113,7 +113,7 @@ def A(shape, effect="fade", dur=600, delay=0):
     return dict(shape=shape, effect=effect, dur=dur, delay=delay)
 
 
-# ---------------------------------------------------------------------------- speaker notes (~150 words per minute, about 10 minutes)
+# speaker notes (~150 words per minute, about 10 minutes)
 NOTES = {
     1: "[TIME 0:40]\n"
        "Good morning, honourable judges, and thank you for having us.\n"
@@ -178,7 +178,7 @@ NOTES = {
 }
 
 
-# ------------------------------------------------------------------------------------------------------ slides
+# slides
 def slide1(prs):
     s = new_slide(prs, CHARCOAL)
     photo = pic(s, PHOTOS / "pexels-3057960.jpg", 0, 0, W, H, focus=(0.5, 0.42), name="Hero photo")
@@ -245,7 +245,7 @@ def slide3(prs):
         n = txt(s, 0.7, y, 0.44, 0.44, str(i + 1), size=15, bold=True, color=CHARCOAL, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, font=HEAD_FONT)
         t = txt(s, 1.3, y, 4.2, 0.44, q, size=17, bold=True, color=CHARCOAL, anchor=MSO_ANCHOR.MIDDLE)
         checks.append(group(s, [c, n, t], name=f"Check {i + 1}"))
-    # --- illustrative schedule (shapes only; an example, not project data)
+    # illustrative schedule (shapes only; an example, not project data)
     panel = rect(s, 5.95, 2.3, 6.75, 3.85, fill=OFFWHITE, line="DDE2E6", kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.16, name="Example panel")
     tag = rect(s, 6.15, 2.45, 2.2, 0.32, fill=CHARCOAL, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.16)
     tagt = txt(s, 6.15, 2.49, 2.2, 0.26, "SIMPLE EXAMPLE", size=11, bold=True, color=WHITE, align=PP_ALIGN.CENTER, spc=150)

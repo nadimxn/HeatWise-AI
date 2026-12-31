@@ -35,7 +35,7 @@ def steps_of(at) -> dict:
     return out
 
 
-# ------------------------------------------------------------------- journey strip
+# journey strip
 def test_journey_component_spells_out_state_and_escapes():
     out = ui.journey([("A <b>", "Where", "done", "<x>"), ("B", "W", "bogus-state", ""), ("C", "W", "warn", "n")])
     assert "Done · &lt;x&gt;" in out and "A &lt;b&gt;" in out and "<x>" not in out
@@ -84,7 +84,7 @@ def test_journey_flags_invalid_inputs():
     assert s["Enter tasks"][1] == "Waiting \u00b7 fix WBGT first" and s["Set crew availability"][0] == "todo"     # only the WBGT step is flagged
 
 
-# ------------------------------------------------------- Overview entry point + state
+# Overview entry point + state
 def test_overview_buttons_switch_tabs_without_losing_state():
     at = fresh()
     assert at.button(key="go_lab").label == "Open AI Scheduling Lab"
@@ -105,7 +105,7 @@ def test_tabs_are_keyed_for_navigation_and_buttons_only_touch_the_tab_key():
     assert body.count("st.session_state") == 1                        # the callback changes nothing else
 
 
-# ---------------------------------------------------------- presentation-mode hero
+# presentation-mode hero
 def test_hero_only_in_presentation_mode_and_numbers_match_metrics():
     at = fresh()
     at.button(key="optimise_btn").click().run()
@@ -150,7 +150,7 @@ def test_hero_component_handles_invalid_baseline_without_claiming_improvement():
     assert "invalid baseline" in out and ">n/a<" in out and "hw-badge optimal" in out
 
 
-# -------------------------------------------------------------- readability floors
+# readability floors
 def _rem(selector: str) -> float:
     m = re.search(re.escape(selector) + r"[^{}]*\{[^}]*?font-size:\s*([\d.]+)rem", CSS)
     assert m, selector

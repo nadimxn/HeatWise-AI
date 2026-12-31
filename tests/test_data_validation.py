@@ -172,7 +172,7 @@ def test_missing_rule_rows_warn_and_mean_not_allowed():
     assert ("T2", 1) not in rep.problem.rules
 
 
-# ----------------------------------------------------------------- loader
+# loader
 def test_loader_never_raises(tmp_path):
     assert read_table(tmp_path / "nope.csv", "tasks")[0] is None
     empty = tmp_path / "e.csv"
@@ -196,7 +196,7 @@ def test_loader_ignores_metadata_comment_lines(tmp_path):
     assert not iss and list(df.columns) == ["slot_id", "start_time"] and len(df) == 1
 
 
-# ------------------------------------------------- no personal data in fixtures
+# no personal data in fixtures
 PERSONAL_COLUMNS = {"name", "employee", "employee_id", "email", "phone", "ic", "nric", "age", "gender", "address",
                     "heart_rate", "temperature", "medical", "diagnosis", "worker_id", "staff_id"}
 

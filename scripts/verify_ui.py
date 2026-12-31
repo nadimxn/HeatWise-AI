@@ -58,7 +58,7 @@ results: list = []
 
 def check(name: str, ok: bool, detail: str = "") -> None:
     results.append({"check": name, "passed": bool(ok), "detail": detail})
-    print(("PASS " if ok else "FAIL ") + name + (f" -- {detail}" if detail else ""))
+    print(("PASS " if ok else "FAIL ") + name + (f": {detail}" if detail else ""))
 
 
 def settle(page, sec: float = 2.0) -> None:
@@ -114,7 +114,7 @@ def main() -> None:
             page.get_by_role("tab", name="Operations Overview").wait_for(timeout=30000)
             settle(page)
 
-            # ---- 1. four pages render with their key content
+            # 1. four pages render with their key content
             page.get_by_text("Time slots").first.wait_for(timeout=30000)        # wait for the KPI cards to render
             page.get_by_text("Original plan").first.wait_for(timeout=30000)
             body = page.inner_text("body")
@@ -176,7 +176,7 @@ def main() -> None:
                   "INPUT STATUS" in body.upper() and "Reset to sample dataset" in body and "STEP 1" in body.upper()
                   and "Add a task (guided form)" in body and "Advanced settings: allow / deny rules, CSV upload and reset" in body)
 
-            # ---- 2. Overview entry point + normal optimisation scenario
+            # 2. Overview entry point + normal optimisation scenario
             page.get_by_role("tab", name="Operations Overview").click()
             settle(page, 1.5)
             page.get_by_role("button", name="Open AI Scheduling Lab").click()
@@ -202,7 +202,7 @@ def main() -> None:
             check("State preserved across Overview -> Lab navigation (result still shown)",
                   "38.7" in body and "94.9" in body and "hidden as stale" not in body)
 
-            # ---- 3. trade-off curve
+            # 3. trade-off curve
             open_more(page)
             page.get_by_role("tab", name="Score & trade-off", exact=True).click()
             settle(page, 1.5)
@@ -211,7 +211,7 @@ def main() -> None:
                   "what the curve shows" in body.lower() and "never accepts a higher score" in body
                   and page.locator(".js-plotly-plot").count() >= 2)
 
-            # ---- 4. explainability
+            # 4. explainability
             page.get_by_role("tab", name="Explainability & EHS Review").click()
             page.get_by_text("T04 ·", exact=False).first.click()
             settle(page, 1.5)
@@ -222,7 +222,7 @@ def main() -> None:
                   and "HUMAN REVIEW REQUIRED" in body)
             check("No approve/certify control anywhere", not re.search(r"approve safety|certify|mark as safe", body, re.I))
 
-            # ---- 5. stale-result detection
+            # 5. stale-result detection
             page.get_by_role("tab", name="Operations Overview").click()
             page.get_by_text("Midday higher WBGT").click()
             time.sleep(2)
@@ -237,7 +237,7 @@ def main() -> None:
             check("Recompute after change: midday +2.0 gives 124.9 -> 42.7",
                   all(s in page.inner_text("body") for s in ("124.9", "42.7")))
 
-            # ---- 6. infeasible scenario
+            # 6. infeasible scenario
             page.get_by_role("tab", name="Operations Overview").click()
             page.get_by_text("Infeasible demo: required skill missing").click()
             time.sleep(2)
@@ -250,7 +250,7 @@ def main() -> None:
                   "INFEASIBLE" in body and "no crew has the required skill 'lifting'" in body
                   and "Optimised score" not in body and "UNKNOWN" not in body)
 
-            # ---- 7. judge challenge
+            # 7. judge challenge
             page.get_by_role("tab", name="Operations Overview").click()
             page.get_by_text("Original conditions", exact=True).click()
             time.sleep(2)
@@ -289,7 +289,7 @@ def main() -> None:
             settle(page)
             check("Clear challenge restores 38.7", "38.7" in page.inner_text("body"))
 
-            # ---- 8. presentation mode (hero highlight on a 1280x720 projector) + focus ring
+            # 8. presentation mode (hero highlight on a 1280x720 projector) + focus ring
             page.set_viewport_size({"width": 1280, "height": 720})
             page.get_by_role("tab", name="AI Scheduling Lab").click()
             settle(page, 1.5)
@@ -326,7 +326,7 @@ def main() -> None:
                                  btn.element_handle())
             check("Keyboard focus ring visible on primary button", ring.startswith("3px") and "none" not in ring, ring)
 
-            # ---- 8b. light industrial redesign: theme, optional IoT panel, WBGT table, guided forms, schedule views
+            # 8b. light industrial redesign: theme, optional IoT panel, WBGT table, guided forms, schedule views
             page.set_viewport_size({"width": 1440, "height": 1000})
             page.goto(URL)
             page.get_by_role("tab", name="WBGT Input").wait_for(timeout=30000)
@@ -425,7 +425,7 @@ def main() -> None:
             check("Editing tasks marks the earlier result stale (no stale numbers shown)",
                   "hidden as stale" in page.inner_text("body"))
 
-            # ---- 9. responsive layout at five widths
+            # 9. responsive layout at five widths
             for w, h in WIDTHS:
                 page.set_viewport_size({"width": w, "height": h})
                 page.reload()
@@ -468,7 +468,7 @@ def main() -> None:
     real = [e for e in console_errors if e not in benign]
     check("No JavaScript console errors during the whole session", not real, "; ".join(real[:3]))
 
-    # ---- numbers vs pre-redesign baseline (evaluation recomputed by the current code)
+    # numbers vs pre-redesign baseline (evaluation recomputed by the current code)
     ev = json.loads((ROOT / "deliverables" / "evaluation_results.json").read_text(encoding="utf-8"))
     base = json.loads(BASELINE.read_text(encoding="utf-8"))
     keys = ("baseline_score_units", "optimised_score_units", "pct_change", "solver_status", "tasks_moved")

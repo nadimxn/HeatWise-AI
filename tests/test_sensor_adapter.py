@@ -25,7 +25,7 @@ def reading(**kw):
     return sa.SensorReading(**base)
 
 
-# ---------------------------------------------------------------- honest default
+# honest default
 def test_default_adapter_is_never_connected_and_returns_no_readings():
     a = sa.NoDeviceAdapter()
     st = a.status()
@@ -69,7 +69,7 @@ def test_a_connected_adapter_is_reported_only_from_its_own_status():
     assert sa.describe_source(sa.MANUAL, Fake())["active"] == sa.MANUAL      # manual selected: manual stays active
 
 
-# ------------------------------------------------ proposals: never silent, same validation
+# proposals: never silent, same validation
 def test_proposing_never_changes_the_data():
     t = tables()
     before = t["heat_slots"].copy()
