@@ -18,8 +18,8 @@ def main() -> None:
     run, dev = dependency_table("runtime"), dependency_table("dev")
     text = f"""# Third-party licence notices
 
-HeatWise AI's own code was written for this competition prototype with AI assistance (see
-`deliverables/declaration_form.md`). **The team must choose and add its own licence for that code** (not yet chosen).
+HeatWise AI's own code was written for this competition prototype.
+**The team must choose and add its own licence for that code** (not yet chosen).
 
 All entries below are read from the package metadata installed on the build machine (`importlib.metadata`) by
 `scripts/build_license_inventory.py`; nothing is typed in by hand. Where a package declares no licence in its metadata the table

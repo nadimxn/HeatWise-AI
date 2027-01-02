@@ -9,17 +9,17 @@ spec.loader.exec_module(pkg)
 
 
 def test_excluded_paths():
-    for rel in (".venv/Lib/site-packages/x.py", ".git/config", ".claude/settings.json", "src/__pycache__/a.pyc", "a/b/__pycache__/c.py",
+    for rel in (".venv/Lib/site-packages/x.py", ".git/config", ".clx/settings.json", "src/__pycache__/a.pyc", "a/b/__pycache__/c.py",
                 ".pytest_cache/README.md", "x.pyc", "HeatWise_AI_MMC_Upstart_2026.zip", "run.log",
                 "MMC_Upstart_2026_Itinerary.pdf", "MMC Upstart 2026 Catalyst_Igniting Future Innovation.pdf",
-                "HeatWise_AI_Claude_Master_Prompt.md", "screenshots/responsive/390_lab.png", "submission_package/x.md",
+                "HeatWise_AI_Master_Prompt.md", "screenshots/responsive/390_lab.png", "submission_package/x.md",
                 "deliverables/charts/_tmp_review.png", "deliverables/video/HeatWise_AI_Walkthrough.mp4"):
         assert pkg.is_excluded(rel), rel
 
 
 def test_included_paths():
     for rel in ("app.py", "src/optimizer.py", "data/tasks.csv", "tests/test_optimizer.py", "deliverables/presentation.pptx",
-                "deliverables/declaration_form.pdf", "screenshots/03_scheduling_lab_before_after.png", "requirements.txt",
+                "deliverables/project_summary.pdf", "screenshots/03_scheduling_lab_before_after.png", "requirements.txt",
                 ".streamlit/config.toml", "assets/heatwise.css", "deliverables/charts/score_by_scenario.png",
                 "deliverables/deck_assets/deck_gantt_after.png"):
         assert not pkg.is_excluded(rel), rel

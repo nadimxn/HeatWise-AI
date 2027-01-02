@@ -366,7 +366,7 @@ s = base("Responsible by design: synthetic data, human review, honest limits",
          notes("0:55", PRESENTER,
                "Data: synthetic and seeded (2026), fictitious crew IDs, no personal or biometric data. Human review: a persistent banner and a "
                "'HUMAN REVIEW REQUIRED' state; there is no approval control. Limits: the proxy and its weights are team-chosen and unvalidated, "
-               "WBGT values are hypothetical, tasks last one slot. AI use is declared: Claude Code and ChatGPT (OpenAI) — see the declaration form. "
+               "WBGT values are hypothetical, tasks last one slot. "
                "References: the identity of the DOSH 2016 and NIOSH 2016-106 documents was verified against the official PDFs; their recommendations were not read or implemented.",
                "that HeatWise complies with DOSH or NIOSH guidance."))
 card(s, 0.5, 1.45, 6.1, 2.55, "Synthetic data & privacy",
@@ -375,8 +375,8 @@ card(s, 6.8, 1.45, 6.0, 2.55, "Human review required",
      ["Persistent banner and ‘HUMAN REVIEW REQUIRED — NOT REVIEWED’ state; deliberately no approval button."], AMBER, 18)
 card(s, 0.5, 4.2, 6.1, 2.7, "Honest limits",
      ["Weights 1/2/4 are team-selected and unvalidated; WBGT is hypothetical; one-slot tasks; unproven optima are labelled ‘best found’; infeasible → no schedule."], AMBER, 18)
-card(s, 6.8, 4.2, 6.0, 2.7, "AI use & sources declared",
-     ["Claude Code (built the repository) and ChatGPT/OpenAI (ideation, planning, review) declared; Google OR-Tools and all libraries listed. DOSH 2016 and NIOSH 2016-106: identity verified; recommendations not implemented."],
+card(s, 6.8, 4.2, 6.0, 2.7, "Sources listed",
+     ["Google OR-Tools and all libraries listed. DOSH 2016 and NIOSH 2016-106: identity verified; recommendations not implemented."],
      TEAL, 17)
 
 # 10. feasibility

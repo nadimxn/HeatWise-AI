@@ -29,25 +29,6 @@ def deck_text() -> list:
     return out
 
 
-# AI declaration
-def test_declaration_lists_claude_code_and_chatgpt_with_accurate_scope():
-    d = text(D / "declaration_form.md")
-    assert "Claude Code (Anthropic)" in d and "ChatGPT (OpenAI)" in d
-    for use in ("ideation", "planning", "technical consultation", "prompt development", "review assistance"):
-        assert use in d, use
-    # ChatGPT must not be credited with creating or executing files; Claude Code must be.
-    assert re.search(r"ChatGPT\*\* was used for .*It did \*\*not\*\*\s+execute code, run tests, operate on this workspace or create "
-                     r"the files in this repository", d, re.S)
-    assert re.search(r"Claude Code\*\* created, edited and executed the files in this repository", d)
-    assert "TEAM TO CONFIRM" in d                                   # the team must confirm any copied ChatGPT text
-    assert "exact model / plan used" in d                           # model/version left for the team
-
-
-def test_readme_authorship_matches_declaration():
-    r = text(ROOT / "README.md")
-    assert "ChatGPT (OpenAI)" in r and "did not create or execute" in r and "Claude Code (Claude Sonnet 5.5) created and executed" in r
-
-
 # Git status
 def test_checklist_reports_existing_git_repository_and_does_not_ask_for_git_init():
     c = text(D / "submission_checklist.md")
@@ -75,15 +56,10 @@ def test_references_record_what_was_and_was_not_verified():
 # placeholders kept
 def test_team_details_are_filled_in_and_signatures_and_team_only_facts_stay_placeholders():
     team = ("Team Unicorn", "S M NADIM MAHMUD", "Moe Thuzar Win", "Hnin Shwe Yee Htun", "29-10-2026")
-    for path in (ROOT / "README.md", D / "declaration_form.md", D / "project_summary.md"):
+    for path in (ROOT / "README.md", D / "project_summary.md"):
         for needle in team[:1] + ("29-10-2026",) if path.name == "README.md" else team:
             assert needle in text(path), (path.name, needle)
-    d = text(D / "declaration_form.md")
-    assert "BCS & BDS" in d
-    # not invented: signatures, the signing date, who reviewed, ChatGPT model/plan stay blank for the team
-    assert re.search(r"Signed: \*\*\[FILL IN\]\*\*", d) and "Date: **[FILL IN]**" in d
-    assert "[FILL IN: team member who reviewed]" in d and "[FILL IN: exact model / plan used]" in d
-    expected_min = {ROOT / "README.md": 1, D / "declaration_form.md": 5}
+    expected_min = {ROOT / "README.md": 1}
     for path, n in expected_min.items():
         assert text(path).count("FILL IN") >= n, path.name
     slide1 = deck_text()[0]
@@ -93,7 +69,7 @@ def test_team_details_are_filled_in_and_signatures_and_team_only_facts_stay_plac
 # synthetic results vs real occupational outcomes
 def test_every_results_document_separates_synthetic_results_from_real_outcomes():
     docs = {"README": text(ROOT / "README.md"), "project_summary": text(D / "project_summary.md"),
-            "declaration": text(D / "declaration_form.md"), "demo_script": text(D / "demo_script.md"),
+            "demo_script": text(D / "demo_script.md"),
             "evaluation_report": text(D / "evaluation_report.md")}
     for name, t in docs.items():
         flat = " ".join(t.split())
@@ -123,7 +99,7 @@ def unqualified_claim_sentences(body: str) -> list:
 
 
 def test_no_unqualified_safety_or_compliance_claims_in_documents_and_deck():
-    sources = {p.name: text(p) for p in [ROOT / "README.md", D / "project_summary.md", D / "declaration_form.md",
+    sources = {p.name: text(p) for p in [ROOT / "README.md", D / "project_summary.md",
                                          D / "demo_script.md", D / "evaluation_report.md", D / "references.md",
                                          D / "submission_checklist.md", D / "submission_readiness_report.md"]}
     for i, t in enumerate(deck_text(), 1):

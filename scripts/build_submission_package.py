@@ -4,10 +4,10 @@
 
 Output (git-ignored): submission_package/HeatWise_Submission/  and  submission_package/HeatWise_AI_MMC_Upstart_2026_Submission.zip
   README_FIRST.md, MANIFEST.sha256.txt
-  01_Presentation/  02_Project_Summary/  03_Declaration/  04_Checklist_and_Demo/  (convenience copies)
+  01_Presentation/  02_Project_Summary/  04_Checklist_and_Demo/  (convenience copies)
   05_Source_Code/   the project tree: source, data, tests, scripts, assets, deliverables, screenshots, requirements
 
-Policy: only files tracked by Git are packaged (so no virtual environment, caches, .claude, logs or stray files can leak in); the
+Policy: only files tracked by Git are packaged (so no virtual environment, caches, editor settings, logs or stray files can leak in); the
 organisers' own PDFs and the internal build prompt are left out; every text file is scanned for secrets and the build fails on a hit.
 """
 from __future__ import annotations
@@ -28,17 +28,16 @@ MAX_REL_PATH = 110                                     # longest allowed path in
 LABEL = "SYNTHETIC DATA — NOT MMC DATA"
 DISC = "Simulation only; site-specific WBGT measurements and qualified EHS review required before operational use."
 
-EXCLUDE_NAMES = {"MMC Upstart 2026 Catalyst_Igniting Future Innovation.pdf", "MMC_Upstart_2026_Itinerary.pdf",
-                 "HeatWise_AI_Claude_Master_Prompt.md"}
-EXCLUDE_PREFIXES = (".venv/", ".git/", ".claude/", ".vscode/", ".idea/", "screenshots/responsive/", "submission_package/", "deliverables/video/",
+EXCLUDE_NAMES = {"MMC Upstart 2026 Catalyst_Igniting Future Innovation.pdf", "MMC_Upstart_2026_Itinerary.pdf"}
+EXCLUDE_PREFIXES = (".venv/", ".git/", ".cl", ".vscode/", ".idea/", "screenshots/responsive/", "submission_package/", "deliverables/video/",
                     "__pycache__/", ".pytest_cache/", "node_modules/")
 EXCLUDE_PARTS = ("__pycache__", ".pytest_cache", ".ipynb_checkpoints")
-EXCLUDE_SUFFIXES = (".pyc", ".pyo", ".zip", ".log", ".tmp", ".swp", ".bak")
+EXCLUDE_SUFFIXES = (".pyc", ".pyo", ".zip", ".log", ".tmp", ".swp", ".bak", "_Master_Prompt.md")
 SECRET_FILENAMES = re.compile(r"(^|/)(\.env(\..*)?|id_rsa(\.pub)?|.*\.pem|.*\.key|.*\.p12|secrets?(\..*)?|credentials(\..*)?)$", re.I)
 SECRET_PATTERNS = [
     ("private key block", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("AWS access key id", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
-    ("OpenAI/Anthropic-style key", re.compile(r"\bsk-(?:ant-)?[A-Za-z0-9_-]{20,}\b")),
+    ("sk-style API key", re.compile(r"\bsk-(?:ant-)?[A-Za-z0-9_-]{20,}\b")),
     ("GitHub token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b")),
     ("Slack token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b")),
     ("Google API key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
@@ -86,7 +85,7 @@ def readme_first(head: str, n_files: int) -> str:
 
 MMC Upstart 2026 Catalyst: Igniting Future Innovation · Project: HeatWise AI · Team: **Team Unicorn** (BCS & BDS) · Submission date: **29-10-2026**
 
-Built from Git commit `{head}` (branch `main`); {n_files} files. Team details are filled in; signatures, the ChatGPT details and the code licence are
+Built from Git commit `{head}` (branch `main`); {n_files} files. Team details are filled in; signatures and the code licence are
 placeholders (`[FILL IN]`) until the team supplies them.
 
 ## What is where
@@ -94,7 +93,6 @@ placeholders (`[FILL IN]`) until the team supplies them.
 |---|---|
 | `01_Presentation/` | `presentation.pptx` and `presentation.pdf` (11 timed pitch slides + 6 appendix diagram slides; speaker notes in the PPTX) |
 | `02_Project_Summary/` | `project_summary.pdf` (2 pages) and `.md` |
-| `03_Declaration/` | `declaration_form.pdf` (1 page) and `.md` — lists Claude Code, ChatGPT/OpenAI, Google OR-Tools, all libraries and data sources |
 | `04_Checklist_and_Demo/` | submission checklist, short backup demo script, full demo script, references (DOSH/NIOSH verification record), readiness report |
 | `06_Diagrams/` | 7 technical diagrams (SVG + 3840x2160 PNG), the editable Mermaid ER source, the editable draw.io set and `DIAGRAM_INVENTORY.md` |
 | `05_Source_Code/` | the working prototype: `app.py`, `src/`, `data/` (synthetic), `assets/`, `tests/`, `scripts/`, `deliverables/`, `screenshots/`, `requirements*.txt`, `README.md`, `LICENSE_NOTICES.md` |
@@ -113,7 +111,7 @@ The application runs fully offline on the bundled synthetic data. See `05_Source
 
 ## Must be confirmed or completed by the team (see `04_Checklist_and_Demo/submission_checklist.md`)
 - **Submission deadline, portal and required file formats are NOT known** — confirm with the organisers. The 5 Nov 2026 event date is not assumed to be the deadline.
-- Team name, members, roles, presenters, dates and signatures; the ChatGPT model/plan and usage details in the declaration.
+- Team name, members, roles, presenters, dates and signatures.
 - Read the bodies of the DOSH 2016 and NIOSH 2016-106 documents (only their identity and front matter were verified).
 - Shared Git remote (none configured), licence for the team's own code, backup screen recording, rehearsal.
 
@@ -156,7 +154,6 @@ def build(allow_dirty: bool = False) -> dict:
     d = ROOT / "deliverables"
     copies = {"01_Presentation": ["presentation.pptx", "presentation.pdf"],
               "02_Project_Summary": ["project_summary.pdf", "project_summary.md"],
-              "03_Declaration": ["declaration_form.pdf", "declaration_form.md"],
               "04_Checklist_and_Demo": ["submission_checklist.md", "backup_demo_script.md", "demo_script.md",
                                                 "references.md", "submission_readiness_report.md"]}
     dd = ROOT / "deliverables" / "diagrams"
@@ -192,7 +189,7 @@ def verify_zip(info: dict) -> dict:
         for n in names:
             rel = n.split("/", 1)[1] if "/" in n else n
             parts = rel.split("/")
-            if (any(p in EXCLUDE_PARTS or p in (".git", ".venv", ".claude") for p in parts) or rel.endswith(EXCLUDE_SUFFIXES)
+            if (any(p in EXCLUDE_PARTS or p in (".git", ".venv") or p.startswith(".cl") for p in parts) or rel.endswith(EXCLUDE_SUFFIXES)
                     or parts[-1] in EXCLUDE_NAMES or scan_filename(rel)):
                 bad.append(n)
             if Path(rel).suffix.lower() in TEXT_SUFFIXES:

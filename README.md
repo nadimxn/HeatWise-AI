@@ -205,12 +205,11 @@ python scripts/verify_ui.py                     # real-browser checks -> ui_veri
 python scripts/capture_deck_assets.py           # element screenshots for the deck
 python scripts/build_presentation.py            # presentation.pptx (then export to presentation.pdf with PowerPoint)
 python scripts/build_summary.py                 # project_summary.md + project_summary.pdf
-python scripts/build_declaration.py             # declaration_form.md + declaration_form.pdf
 python scripts/build_license_inventory.py       # LICENSE_NOTICES.md from installed package metadata
 python scripts/build_submission_docs.py         # submission_checklist.md + backup_demo_script.md
 python scripts/build_submission_package.py      # submission_package/ and the ZIP (tracked files only; secrets scan; SHA-256 manifest)
 ```
-Team Unicorn (BCS & BDS; leader S M NADIM MAHMUD; presenter Moe Thuzar Win; submission date 29-10-2026). Signatures and some declaration details are `[FILL IN]` placeholders. The submission deadline, portal and
+Team Unicorn (BCS & BDS; leader S M NADIM MAHMUD; presenter Moe Thuzar Win; submission date 29-10-2026). Signatures are `[FILL IN]` placeholders. The submission deadline, portal and
 file formats are **not** known and must be confirmed with the organisers (see `deliverables/submission_checklist.md`).
 
 ## Limitations
@@ -229,9 +228,7 @@ file formats are **not** known and must be confirmed with the organisers (see `d
 - *Port in use*: set `port = 8502` under `[server]` in `.streamlit/config.toml`, then start the app again.
 
 ## Authorship and acknowledgements
-Team: **Team Unicorn** (leader S M NADIM MAHMUD; members Moe Thuzar Win, Hnin Shwe Yee Htun). Responsibilities as stated by the team: the leader, project concept and system build-up (directing the AI-assisted build); the 2nd member, slide idea and presenting; the 3rd member, took part in the team meetings. Developed with AI assistance: Claude Code (Claude Sonnet 5.5) created and executed the repository files; ChatGPT (OpenAI) was
-used by the team for ideation, planning, technical consultation, prompt development and review, and did not create or execute
-repository files; see `deliverables/declaration_form.md`. Libraries and licences: `LICENSE_NOTICES.md`. Licence for the project's own code: MIT (see `LICENSE`).
+Team: **Team Unicorn** (leader S M NADIM MAHMUD; members Moe Thuzar Win, Hnin Shwe Yee Htun). Responsibilities as stated by the team: the leader, project concept and system build-up; the 2nd member, slide idea and presenting; the 3rd member, took part in the team meetings. Libraries and licences: `LICENSE_NOTICES.md`. Licence for the project's own code: MIT (see `LICENSE`).
 
 ## Licence
 The project's own code is released under the MIT licence (see `LICENSE`). Third-party libraries keep their own

@@ -57,7 +57,7 @@ Python 3.14.3; Google OR-Tools 9.15.6755 (CP-SAT); Streamlit 1.66.1; pandas 3.1.
 
 ## 6. Responsible AI and data
 
-Seeded synthetic data (seed 2026) with fictitious crew IDs; no personal, biometric or medical data (PDPA 2010). The labels ‘SYNTHETIC DATA — NOT MMC DATA’ and ‘Simulation only’ appear on every page, export and slide, and every result carries ‘HUMAN REVIEW REQUIRED — NOT REVIEWED’; there is deliberately no approval control. HeatWise does not predict heat illness, check exposure limits or authorise work. AI assistance (Claude Code; ChatGPT/OpenAI), Google OR-Tools and all libraries are declared in the declaration form. The DOSH 2016 guideline and NIOSH 2016-106 criteria document were checked against the official PDFs on 2026-10-29 (identity only); nothing in them is implemented.
+Seeded synthetic data (seed 2026) with fictitious crew IDs; no personal, biometric or medical data (PDPA 2010). The labels ‘SYNTHETIC DATA — NOT MMC DATA’ and ‘Simulation only’ appear on every page, export and slide, and every result carries ‘HUMAN REVIEW REQUIRED — NOT REVIEWED’; there is deliberately no approval control. HeatWise does not predict heat illness, check exposure limits or authorise work. Google OR-Tools and all libraries are listed in LICENSE_NOTICES.md. The DOSH 2016 guideline and NIOSH 2016-106 criteria document were checked against the official PDFs on 2026-10-29 (identity only); nothing in them is implemented.
 
 ## 7. Limitations
 

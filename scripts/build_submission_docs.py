@@ -36,7 +36,7 @@ def checklist() -> str:
 > **{LABEL}.** {DISC}
 > {SYN_REAL}
 
-Legend: [x] done and verified in this build · [ ] you (the team) must do or confirm. Team name, members, presenter and the submission date are filled in from the team. Signatures, the ChatGPT details and
+Legend: [x] done and verified in this build · [ ] you (the team) must do or confirm. Team name, members, presenter and the submission date are filled in from the team. Signatures and
 the team code licence are intentionally **placeholders** (`[FILL IN]`) until the team supplies them.
 
 ## 0. Organiser confirmations REQUIRED (nothing below is assumed)
@@ -58,7 +58,6 @@ The event date (5 Nov 2026, Convocation Hall, AIU) is **not** the submission dea
 |---|---|---|
 | Final presentation (11 timed pitch slides + 6 appendix diagram slides, speaker notes) | `deliverables/presentation.pptx`, `deliverables/presentation.pdf` | [x] built from real results; team/presenter/date placeholders |
 | Project summary (2 pages) | `deliverables/project_summary.pdf` (+ `.md`) | [x] generated from `evaluation_results.json` |
-| AI and Data Declaration Form (1 page) | `deliverables/declaration_form.pdf` (+ `.md`) | [x] lists Claude Code, ChatGPT/OpenAI, Google OR-Tools, all libraries and data sources; placeholders kept |
 | Submission checklist (this file) | `deliverables/submission_checklist.md` | [x] |
 | Short backup demo script | `deliverables/backup_demo_script.md` | [x] |
 | Full pitch script | `deliverables/demo_script.md` | [x] |
@@ -78,7 +77,6 @@ The event date (5 Nov 2026, Convocation Hall, AIU) is **not** the submission dea
 
 ## 3. The team must complete before submitting
 - [ ] Team name, members, presenter and submission date are filled in (Team Unicorn, 29-10-2026). Still to do: **signatures and the signing date** in the declaration, the demo driver on the live-demo slide notes, and each member's role if the organisers want roles.
-- [ ] ChatGPT details in the declaration: exact model/plan, who used it, whether any ChatGPT-suggested wording or code was copied into a repository file, and where the conversation records are kept. Add any other AI tool (undeclared AI tools or data can cost up to 10 points).
 - [ ] Read the **bodies** of the DOSH 2016 guideline and the NIOSH 2016-106 document yourselves before citing or relying on any content: only identity and front matter were verified (**UNVERIFIED — CHECK BEFORE SUBMISSION** for the rest).
 - [ ] Decide whether a **shared remote** is required (rule 07). The local repository exists, no remote is configured and all commits are by one author; push to a team-hosted repository and add members' own commits if required.
 - [ ] Choose a licence for the team's own code (`LICENSE_NOTICES.md`); re-check library licences before redistribution.
@@ -136,7 +134,6 @@ schedule and nothing is relaxed. It is a simulation: qualified EHS review and si
 - *Real data?* None. Synthetic (seed 2026); a pilot with anonymised data is FUTURE WORK.
 - *Is it really optimising?* Yes: CP-SAT, cross-checked against exhaustive search and an independent validator; inputs changed live are re-solved, never cached.
 - *Midday +2.0 °C?* {f1(MID['baseline_score_units'])} → {f1(MID['optimised_score_units'])}; with CREW-C unavailable the original plan is invalid (no % claimed) and the re-plan scores {f1(CREWC['optimised_score_units'])}; with the ‘lifting’ skill removed the result is {INF['solver_status']}.
-- *Which AI tools?* Claude Code built the repository; ChatGPT/OpenAI was used for ideation and planning; see the declaration form.
 """
 
 

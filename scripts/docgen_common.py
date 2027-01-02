@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LABEL = "SYNTHETIC DATA — NOT MMC DATA"
 DISC = "Simulation only; site-specific WBGT measurements and qualified EHS review required before operational use."
-# Team details supplied by the team (not invented). Signatures, the ChatGPT model/plan and similar team-only facts stay [FILL IN].
+# Team details supplied by the team (not invented). Signatures and similar team-only facts stay [FILL IN].
 TEAM_NAME = "Team Unicorn"
 PROGRAMME = "BCS & BDS"
 LEADER = "S M NADIM MAHMUD"

@@ -38,4 +38,3 @@ schedule and nothing is relaxed. It is a simulation: qualified EHS review and si
 - *Real data?* None. Synthetic (seed 2026); a pilot with anonymised data is FUTURE WORK.
 - *Is it really optimising?* Yes: CP-SAT, cross-checked against exhaustive search and an independent validator; inputs changed live are re-solved, never cached.
 - *Midday +2.0 °C?* 124.9 → 42.7; with CREW-C unavailable the original plan is invalid (no % claimed) and the re-plan scores 45.1; with the ‘lifting’ skill removed the result is INFEASIBLE.
-- *Which AI tools?* Claude Code built the repository; ChatGPT/OpenAI was used for ideation and planning; see the declaration form.

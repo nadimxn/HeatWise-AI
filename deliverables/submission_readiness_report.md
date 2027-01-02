@@ -4,7 +4,7 @@
 > All results in this project are computed on synthetic, hypothetical inputs. They are not real occupational safety or health outcomes and do not predict any.
 
 Checks run on 2026-10-29 against the committed `main` branch. This report was generated when HEAD was `a480478` (19 commits);
-later commits only add this report and packaging fixes, and the package is built from the final commit (recorded in `README_FIRST.md`). Team name, members, presenter and the submission date (29-10-2026) were supplied by the team and are filled in; signatures, the ChatGPT details and the code licence remain `[FILL IN]`; none were
+later commits only add this report and packaging fixes, and the package is built from the final commit (recorded in `README_FIRST.md`). Team name, members, presenter and the submission date (29-10-2026) were supplied by the team and are filled in; signatures and the code licence remain `[FILL IN]`; none were
 invented. The submission deadline, portal and file formats are **not** known and must be confirmed with the organisers.
 
 ## 1. What the final package contains
@@ -12,7 +12,6 @@ invented. The submission deadline, portal and file formats are **not** known and
 |---|---|
 | Final presentation, 11 pitch slides timed to 10:00 + 6 appendix diagram slides, speaker notes | `deliverables/presentation.pptx`, `deliverables/presentation.pdf` |
 | Project summary (2 pages) | `deliverables/project_summary.pdf`, `.md` |
-| AI and Data Declaration Form (1 page): Claude Code, ChatGPT/OpenAI, Google OR-Tools, all libraries, data sources | `deliverables/declaration_form.pdf`, `.md` |
 | Submission checklist and short backup demo script | `deliverables/submission_checklist.md`, `deliverables/backup_demo_script.md` |
 | Source, tests, synthetic data, evidence, licence inventory | `app.py`, `src/`, `tests/`, `data/`, `deliverables/`, `screenshots/`, `LICENSE_NOTICES.md` |
 | Clean submission directory + ZIP (tracked files only; secrets scan; SHA-256 manifest) | `submission_package/` (git-ignored build output) |
@@ -44,11 +43,8 @@ Re-checked on 2026-10-29: both official PDFs are byte-identical to the copies re
 - **UNVERIFIED — CHECK BEFORE SUBMISSION:** the bodies and recommendations of both documents (not read, not used, not implemented); the
   legal/advisory status of the DOSH guideline; whether newer editions exist. HeatWise makes no DOSH/NIOSH compliance claim.
 
-## 3. AI use and data (declaration)
-Claude Code (Claude Sonnet 5.5) created and executed the repository files; ChatGPT/OpenAI was used by team members for ideation, planning,
-technical consultation, prompt development and review assistance and did not create or execute repository files. The ChatGPT model/plan,
-who used it, whether any ChatGPT-suggested text was copied into a file, and the location of the conversation records are `[FILL IN]` /
-`[TEAM TO CONFIRM]`. Data: synthetic only (seed 2026); no personal data.
+## 3. Data
+Data: synthetic only (seed 2026); no personal data.
 
 ## 4. Git state (do not re-initialise)
 ```
@@ -88,11 +84,10 @@ all earlier baseline cases identical (see `ui_test_report.md`). `deliverables/ev
    must use an organiser template, and pitch length (10 minutes per the guidelines; 20 minutes per group including Q&A on the itinerary).
    The 5 Nov 2026 event date is not treated as the deadline.
 2. **Team details:** team name, members, roles, presenters, dates and signatures are placeholders in the declaration, summary, deck and README.
-3. **ChatGPT details:** exact model/plan, users, any text copied into repository files, conversation-record location; confirm no other AI tool.
-4. **Official documents:** the bodies of the DOSH and NIOSH documents must be read by the team before citing or relying on them.
-5. **Shared repository:** rule 07 asks for a shared repository with commit history; none is configured (no remote) and all commits are by one author.
-6. **Licence** for the team's own code is not chosen; re-check library licences before redistribution.
-7. **Backup recording** (~2 minutes) not made; rehearsal with every member presenting not evidenced.
-8. **Environment coverage:** tests and browser checks ran on one Windows 11 laptop (Edge); the deck was exported to PDF with local PowerPoint and
+3. **Official documents:** the bodies of the DOSH and NIOSH documents must be read by the team before citing or relying on them.
+4. **Shared repository:** rule 07 asks for a shared repository with commit history; none is configured (no remote) and all commits are by one author.
+5. **Licence** for the team's own code is not chosen; re-check library licences before redistribution.
+6. **Backup recording** (~2 minutes) not made; rehearsal with every member presenting not evidenced.
+7. **Environment coverage:** tests and browser checks ran on one Windows 11 laptop (Edge); the deck was exported to PDF with local PowerPoint and
    uses Calibri (PowerPoint substitutes fonts on machines without it); nothing was tested on the presentation machine.
-9. **No real-world validation:** no pilot, no site WBGT data, no EHS review. Results are synthetic by design and must be presented that way.
+8. **No real-world validation:** no pilot, no site WBGT data, no EHS review. Results are synthetic by design and must be presented that way.

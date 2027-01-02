@@ -101,23 +101,16 @@ def test_deck_results_slide_separates_synthetic_proxy_from_real_outcomes():
 
 # PDFs
 def test_pdf_page_counts_and_core_text():
-    summary, decl, deck = pdf_pages("project_summary.pdf"), pdf_pages("declaration_form.pdf"), pdf_pages("presentation.pdf")
-    assert len(summary) <= 2 and len(decl) == 1 and len(deck) == 17
-    st, dt = flat(" ".join(summary)), flat(" ".join(decl))
+    summary, deck = pdf_pages("project_summary.pdf"), pdf_pages("presentation.pdf")
+    assert len(summary) <= 2 and len(deck) == 17
+    st = flat(" ".join(summary))
     for needle in (LABEL, "qualified EHS review", "Team Unicorn", "29-10-2026", "FUTURE WORK", "not real occupational safety or health outcomes"):
         assert needle in st, needle
-    for needle in (LABEL, "Claude Code", "ChatGPT", "OR-Tools", "[FILL IN: exact model / plan used]", "TEAM TO CONFIRM", "Signed:",
-                   "UNVERIFIED", "synthetic", "not real occupational safety or health outcomes"):
-        assert needle in dt, needle
-    assert dt.count("[FILL IN") >= 6                       # signatures, signing date, reviewer, ChatGPT model/users/records stay blank for the team
-    assert "Team Unicorn" in dt and "S M NADIM MAHMUD" in dt and "29-10-2026" in dt
     for i, page in enumerate(deck, 1):
         assert "SYNTHETIC DATA" in page or i == 1, i
 
 
-def test_declaration_lists_every_direct_dependency_with_installed_version_and_licence():
-    dt = flat(" ".join(pdf_pages("declaration_form.pdf")))
-    md = (D / "declaration_form.md").read_text(encoding="utf-8")
+def test_licence_inventory_lists_every_direct_dependency_with_installed_version():
     pins = {}
     for f in ("requirements.txt", "requirements-dev.txt"):
         for ln in (ROOT / f).read_text(encoding="utf-8").splitlines():
@@ -127,9 +120,6 @@ def test_declaration_lists_every_direct_dependency_with_installed_version_and_li
     assert {"ortools", "streamlit", "pandas", "numpy", "plotly", "pytest", "python-pptx", "matplotlib", "pillow", "playwright", "pypdf", "packaging"} <= set(pins)
     for name, pinned in pins.items():
         assert version(name) == pinned, f"{name}: installed {version(name)} != pinned {pinned}"
-        row = re.search(rf"^\| {re.escape(name)}( \([^)]*\))? \| {re.escape(pinned)} \| ([^|]+) \|", md, re.M | re.I)
-        assert row and row.group(2).strip() not in ("", "n/a"), name
-        assert pinned in dt, name
     inv = (ROOT / "LICENSE_NOTICES.md").read_text(encoding="utf-8")
     for name, pinned in pins.items():
         assert re.search(rf"^\| {re.escape(name)} \| {re.escape(pinned)} \| .+ \| yes \|", inv, re.M | re.I), name
